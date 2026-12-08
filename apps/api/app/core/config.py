@@ -31,6 +31,14 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: Literal["HS256"] = "HS256"
     ACCESS_TOKEN_MINUTES: int = Field(default=60, gt=0)  # SimpleJWT: timedelta(hours=1)
     REFRESH_TOKEN_DAYS: int = Field(default=7, gt=0)  # SimpleJWT: timedelta(days=7)
+    # Revocar en Redis el refresh usado al rotar. Django hoy NO revoca (la app
+    # token_blacklist no está instalada) y el frontend no guarda el refresh
+    # rotado: activarlo antes de cambiar el frontend cerraría sesiones a las ~2 h.
+    # Ver docs/adr/0003-refresh-tokens-y-blacklist.md.
+    REFRESH_TOKEN_BLACKLIST: bool = False
+
+    # Segundos que se cachean en Redis las tareas (esdtarpe) de cada usuario.
+    TAREAS_CACHE_SECONDS: int = Field(default=300, ge=0)
 
     # Orígenes permitidos, separados por comas (mismo formato que
     # CORS_ALLOWED_ORIGINS en Django). NoDecode evita que se interprete como JSON.

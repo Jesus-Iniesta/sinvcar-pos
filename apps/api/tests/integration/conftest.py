@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from app.core.config import Settings
 from app.core.db import LegacyBase
 from app.main import create_app
+from tests.fixtures.django_ref import CLAVE_FICTICIA
 
 POSTGRES_IMAGE = "postgres:18-alpine"
 REDIS_IMAGE = "redis:7-alpine"
@@ -102,14 +103,20 @@ def settings(legacy_schema: str, redis_url: str) -> Settings:
     valores: dict[str, Any] = {
         "DATABASE_URL": legacy_schema,
         "REDIS_URL": redis_url,
-        "JWT_SIGNING_KEY": "clave-ficticia-de-pruebas",
+        "JWT_SIGNING_KEY": CLAVE_FICTICIA,
     }
     return Settings(_env_file=None, **valores)
 
 
 @pytest.fixture
-async def client(settings: Settings) -> AsyncIterator[AsyncClient]:
-    app = create_app(settings)
+def app_settings(settings: Settings) -> Settings:
+    """Settings de la app del test; un test puede sobreescribirla."""
+    return settings
+
+
+@pytest.fixture
+async def client(app_settings: Settings) -> AsyncIterator[AsyncClient]:
+    app = create_app(app_settings)
     async with (
         app.router.lifespan_context(app),
         AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac,

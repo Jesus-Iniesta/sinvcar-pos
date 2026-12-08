@@ -8,7 +8,10 @@ from fastapi import FastAPI
 from app.core import health
 from app.core.config import Settings, get_settings
 from app.core.db import create_engine, create_sessionmaker
+from app.core.errors import registrar_manejadores
 from app.core.redis import create_redis
+from app.core.security import JWTService
+from app.modules.usuarios.adapters.api.routes import auth_router, usuarios_router
 
 API_PREFIX = "/api/v2"
 
@@ -21,6 +24,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         engine = create_engine(settings)
         redis = create_redis(settings)
         app.state.settings = settings
+        app.state.jwt = JWTService.from_settings(settings)
         app.state.engine = engine
         app.state.sessionmaker = create_sessionmaker(engine)
         app.state.redis = redis
@@ -39,7 +43,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
         lifespan=lifespan,
     )
+    registrar_manejadores(app)
     app.include_router(health.router, prefix=API_PREFIX)
+    app.include_router(auth_router, prefix=API_PREFIX)
+    app.include_router(usuarios_router, prefix=API_PREFIX)
     return app
 
 

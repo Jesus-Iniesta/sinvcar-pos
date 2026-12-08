@@ -21,6 +21,16 @@ uv run mypy
 uv run pytest                 # las pruebas de integración necesitan Docker
 ```
 
+## Autenticación
+
+- `POST /api/v2/auth/token`, `/auth/token/refresh`, `/auth/token/verify`: mismo cuerpo, respuesta y
+  errores que SimpleJWT. `JWT_SIGNING_KEY` debe ser el `SECRET_KEY` de Django para que los tokens
+  valgan en ambos backends.
+- `GET /api/v2/usuarios/me` y `GET /api/v2/usuarios/mis-tareas`.
+- En otros módulos: `current_user` y `require_tarea("<ctaclave>")` de
+  `app.modules.usuarios.adapters.api.deps`.
+- Decisiones y riesgos (blacklist, fallos heredados): `docs/adr/0003-refresh-tokens-y-blacklist.md`.
+
 ## Base de datos
 
 - Las tablas legadas se mapean en `app/modules/<módulo>/adapters/db/models.py` con `LegacyBase`.

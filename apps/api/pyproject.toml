@@ -13,6 +13,7 @@ dependencies = [
     "pyjwt>=2.15.1",
     "redis>=8.2.0",
     "sqlalchemy[asyncio]>=2.1.10",
+    "tzdata>=2026.6",
     "uvicorn[standard]>=0.56.0",
 ]
 
@@ -54,6 +55,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]  # assert y contraseñas ficticias en tests
+"app/core/security.py" = ["S105"]  # nombres de claims JWT, no contraseñas
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]
