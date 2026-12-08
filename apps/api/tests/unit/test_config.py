@@ -12,7 +12,7 @@ BASE = {
 
 @pytest.fixture(autouse=True)
 def _sin_entorno(monkeypatch: pytest.MonkeyPatch) -> None:
-    for nombre in (*BASE, "CORS_ORIGINS", "NODE_ROLE", "JWT_ALGORITHM"):
+    for nombre in (*BASE, "CORS_ORIGINS", "JWT_ALGORITHM"):
         monkeypatch.delenv(nombre, raising=False)
 
 
@@ -25,7 +25,6 @@ def test_valores_por_defecto_igual_que_simplejwt() -> None:
     assert s.JWT_ALGORITHM == "HS256"
     assert s.ACCESS_TOKEN_MINUTES == 60
     assert s.REFRESH_TOKEN_DAYS == 7
-    assert s.NODE_ROLE == "central"
     assert s.CORS_ORIGINS == []
 
 
@@ -40,8 +39,3 @@ def test_cors_separado_por_comas(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_database_url_requiere_asyncpg() -> None:
     with pytest.raises(ValidationError, match="asyncpg"):
         _settings(DATABASE_URL="postgresql://u:p@localhost:5432/sinvcar")
-
-
-def test_node_role_invalido() -> None:
-    with pytest.raises(ValidationError):
-        _settings(NODE_ROLE="sucursal")

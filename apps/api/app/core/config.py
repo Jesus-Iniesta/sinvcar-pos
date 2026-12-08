@@ -32,9 +32,6 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_MINUTES: int = Field(default=60, gt=0)  # SimpleJWT: timedelta(hours=1)
     REFRESH_TOKEN_DAYS: int = Field(default=7, gt=0)  # SimpleJWT: timedelta(days=7)
 
-    # Rol del nodo en la topología distribuida (1 central + tiendas).
-    NODE_ROLE: Literal["central", "tienda"] = "central"
-
     # Orígenes permitidos, separados por comas (mismo formato que
     # CORS_ALLOWED_ORIGINS en Django). NoDecode evita que se interprete como JSON.
     CORS_ORIGINS: Annotated[list[str], NoDecode] = Field(default_factory=list)

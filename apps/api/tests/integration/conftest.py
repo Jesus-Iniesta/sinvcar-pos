@@ -1,0 +1,115 @@
+"""Fixtures con PostgreSQL 18 y Redis 7 reales (Testcontainers).
+
+Si Docker no está disponible, las pruebas de integración se saltan.
+"""
+
+import os
+import shutil
+import subprocess
+from collections.abc import AsyncIterator, Iterator
+from typing import Any
+
+import pytest
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy.ext.asyncio import create_async_engine
+
+from app.core.config import Settings
+from app.core.db import LegacyBase
+from app.main import create_app
+
+POSTGRES_IMAGE = "postgres:18-alpine"
+REDIS_IMAGE = "redis:7-alpine"
+
+
+def _configurar_docker_host() -> None:
+    """Usa el socket del contexto de Docker activo (p. ej. Docker Desktop en Linux).
+
+    El SDK de Docker y Testcontainers solo miran DOCKER_HOST o /var/run/docker.sock.
+    """
+    if os.environ.get("DOCKER_HOST") or shutil.which("docker") is None:
+        return
+    try:
+        host = subprocess.run(
+            ["docker", "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"],  # noqa: S607
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return
+    if host:
+        os.environ["DOCKER_HOST"] = host
+
+
+def _docker_disponible() -> bool:
+    _configurar_docker_host()
+    try:
+        import docker
+
+        docker.from_env().ping()
+    except Exception:
+        return False
+    return True
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    if _docker_disponible():
+        return
+    skip = pytest.mark.skip(reason="Docker no disponible")
+    for item in items:
+        if "integration" in item.keywords:
+            item.add_marker(skip)
+
+
+@pytest.fixture(scope="session")
+def postgres_url() -> Iterator[str]:
+    from testcontainers.postgres import PostgresContainer
+
+    with PostgresContainer(POSTGRES_IMAGE, driver="asyncpg") as pg:
+        yield pg.get_connection_url()
+
+
+@pytest.fixture(scope="session")
+def redis_url() -> Iterator[str]:
+    from testcontainers.redis import RedisContainer
+
+    with RedisContainer(REDIS_IMAGE) as rc:
+        yield f"redis://{rc.get_container_host_ip()}:{rc.get_exposed_port(6379)}/0"
+
+
+@pytest.fixture(scope="session")
+async def legacy_schema(postgres_url: str) -> AsyncIterator[str]:
+    """Crea en el contenedor las tablas legadas mapeadas (sin datos reales)."""
+    import app.modules.catalogos.adapters.db.models
+    import app.modules.estadisticas.adapters.db.models
+    import app.modules.inventario.adapters.db.models
+    import app.modules.proveedores.adapters.db.models
+    import app.modules.usuarios.adapters.db.models  # noqa: F401
+
+    engine = create_async_engine(postgres_url)
+    async with engine.begin() as conn:
+        await conn.run_sync(LegacyBase.metadata.create_all)
+    await engine.dispose()
+    yield postgres_url
+
+
+@pytest.fixture(scope="session")
+def settings(legacy_schema: str, redis_url: str) -> Settings:
+    valores: dict[str, Any] = {
+        "DATABASE_URL": legacy_schema,
+        "REDIS_URL": redis_url,
+        "JWT_SIGNING_KEY": "clave-ficticia-de-pruebas",
+    }
+    return Settings(_env_file=None, **valores)
+
+
+@pytest.fixture
+async def client(settings: Settings) -> AsyncIterator[AsyncClient]:
+    app = create_app(settings)
+    async with (
+        app.router.lifespan_context(app),
+        AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac,
+    ):
+        ac.app = app  # type: ignore[attr-defined]
+        yield ac
