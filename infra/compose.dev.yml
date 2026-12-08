@@ -2,7 +2,8 @@
 # Uso: docker compose -f infra/compose.dev.yml up -d
 # Credenciales solo para desarrollo local (ficticias).
 # PostgreSQL 18: el servidor real se actualizará a esta versión.
-# Puerto 5433 en el host para no chocar con un PostgreSQL local en 5432.
+# Puertos del host altos (55432 y 56379) para no chocar con PostgreSQL/Redis locales.
+# Se pueden cambiar con SINVCAR_PG_PORT y SINVCAR_REDIS_PORT.
 
 name: sinvcar-dev
 
@@ -15,7 +16,7 @@ services:
       POSTGRES_PASSWORD: sinvcar_dev
       TZ: America/Mexico_City
     ports:
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:${SINVCAR_PG_PORT:-55432}:5432"
     volumes:
       # Desde la imagen 18 el volumen se monta en /var/lib/postgresql (no en /data).
       - pgdata:/var/lib/postgresql
@@ -29,7 +30,7 @@ services:
     image: redis:7-alpine
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     ports:
-      - "127.0.0.1:6379:6379"
+      - "127.0.0.1:${SINVCAR_REDIS_PORT:-56379}:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s

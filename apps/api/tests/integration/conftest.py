@@ -40,6 +40,9 @@ def _configurar_docker_host() -> None:
         return
     if host:
         os.environ["DOCKER_HOST"] = host
+        if "/.docker/desktop/" in host:
+            # Docker Desktop corre en una VM: Ryuk debe montar el socket interno.
+            os.environ.setdefault("TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE", "/var/run/docker.sock")
 
 
 def _docker_disponible() -> bool:
@@ -64,7 +67,7 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 
 @pytest.fixture(scope="session")
 def postgres_url() -> Iterator[str]:
-    from testcontainers.postgres import PostgresContainer
+    from testcontainers.community.postgres import PostgresContainer
 
     with PostgresContainer(POSTGRES_IMAGE, driver="asyncpg") as pg:
         yield pg.get_connection_url()
@@ -72,7 +75,7 @@ def postgres_url() -> Iterator[str]:
 
 @pytest.fixture(scope="session")
 def redis_url() -> Iterator[str]:
-    from testcontainers.redis import RedisContainer
+    from testcontainers.community.redis import RedisContainer
 
     with RedisContainer(REDIS_IMAGE) as rc:
         yield f"redis://{rc.get_container_host_ip()}:{rc.get_exposed_port(6379)}/0"

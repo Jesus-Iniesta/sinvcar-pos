@@ -6,7 +6,7 @@ las rutas `/api/v2/...` van a FastAPI y el resto sigue en Django.
 ## Desarrollo
 
 ```bash
-# Servicios (desde la raíz del repo): PostgreSQL 18 en el puerto 5433 y Redis 7 en el 6379
+# Servicios (desde la raíz del repo): PostgreSQL 18 en el puerto 55432 y Redis 7 en el 56379
 docker compose -f infra/compose.dev.yml up -d
 
 # API (desde apps/api)

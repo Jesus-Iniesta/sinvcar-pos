@@ -14,8 +14,9 @@ import asyncio
 import importlib
 import sys
 
-from sqlalchemy import Numeric, String, text
+from sqlalchemy import DateTime, Numeric, String, text
 from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.types import TypeEngine
 
 from app.core.config import get_settings
 from app.core.db import LegacyBase
@@ -31,17 +32,23 @@ COLUMNAS_SQL = text(
     """
 )
 
+# __visit_name__ de cada tipo SQLAlchemy -> data_type de information_schema
 TIPOS_PG = {
-    "VARCHAR": "character varying",
-    "NUMERIC": "numeric",
-    "BOOLEAN": "boolean",
-    "DATE": "date",
-    "DATETIME": "timestamp with time zone",
-    "TEXT": "text",
-    "INTEGER": "integer",
-    "BIGINT": "bigint",
-    "SMALLINT": "smallint",
+    "string": "character varying",
+    "text": "text",
+    "numeric": "numeric",
+    "boolean": "boolean",
+    "date": "date",
+    "integer": "integer",
+    "big_integer": "bigint",
+    "small_integer": "smallint",
 }
+
+
+def _tipo_esperado(tipo: TypeEngine[object]) -> str:
+    if isinstance(tipo, DateTime):
+        return "timestamp with time zone" if tipo.timezone else "timestamp without time zone"
+    return TIPOS_PG.get(tipo.__visit_name__, f"desconocido: {tipo.__visit_name__}")
 
 
 async def main(url: str) -> int:
@@ -70,7 +77,7 @@ async def main(url: str) -> int:
                 problemas.append(f"{nombre}.{col.name}: no existe en la base")
                 continue
             tipo, nulo, largo, prec, escala = columnas_db[col.name]
-            esperado = TIPOS_PG.get(col.type.__visit_name__.upper(), "?")
+            esperado = _tipo_esperado(col.type)
             if tipo != esperado:
                 problemas.append(f"{nombre}.{col.name}: tipo {tipo!r}, mapeo {esperado!r}")
             if not col.primary_key and nulo != col.nullable:
