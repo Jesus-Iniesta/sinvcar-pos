@@ -52,6 +52,8 @@ ES: dict[str, str] = {
     "This field is required.": "Este campo es requerido.",
     "This field may not be blank.": "Este campo no puede estar en blanco.",
     "This field may not be null.": "Este campo no puede ser nulo.",
+    "A valid integer is required.": "Se requiere un número entero válido.",
+    "Must be a valid boolean.": "Debe ser un valor booleano válido.",
     "Invalid data. Expected a dictionary, but got {datatype}.": (
         "Datos inválidos. Se esperaba un diccionario pero es un {datatype}."
     ),

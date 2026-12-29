@@ -4,16 +4,32 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.core import health
 from app.core.config import Settings, get_settings
 from app.core.db import create_engine, create_sessionmaker
 from app.core.errors import registrar_manejadores
+from app.core.logging import configurar_logging, registrar_peticion
 from app.core.redis import create_redis
 from app.core.security import JWTService
 from app.modules.usuarios.adapters.api.routes import auth_router, usuarios_router
 
 API_PREFIX = "/api/v2"
+
+# Mismos métodos y cabeceras que CORS_ALLOW_METHODS / CORS_ALLOW_HEADERS de Django.
+CORS_METHODS = ["DELETE", "GET", "OPTIONS", "PATCH", "POST", "PUT"]
+CORS_HEADERS = [
+    "accept",
+    "accept-encoding",
+    "authorization",
+    "content-type",
+    "dnt",
+    "origin",
+    "user-agent",
+    "x-csrftoken",
+    "x-requested-with",
+]
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -21,6 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        configurar_logging()
         engine = create_engine(settings)
         redis = create_redis(settings)
         app.state.settings = settings
@@ -43,6 +60,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
         lifespan=lifespan,
     )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.CORS_ORIGINS,
+        allow_credentials=True,
+        allow_methods=CORS_METHODS,
+        allow_headers=CORS_HEADERS,
+    )
+    # Se añade después de CORS para quedar por fuera y poner X-Request-Id en todas.
+    app.middleware("http")(registrar_peticion)
     registrar_manejadores(app)
     app.include_router(health.router, prefix=API_PREFIX)
     app.include_router(auth_router, prefix=API_PREFIX)
