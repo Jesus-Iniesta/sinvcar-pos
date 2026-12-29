@@ -1,0 +1,1 @@
+"""Adaptadores del módulo catálogos."""

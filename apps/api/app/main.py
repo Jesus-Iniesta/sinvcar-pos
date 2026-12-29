@@ -13,6 +13,7 @@ from app.core.errors import registrar_manejadores
 from app.core.logging import configurar_logging, registrar_peticion
 from app.core.redis import create_redis
 from app.core.security import JWTService
+from app.modules.catalogos.adapters.api.routes import router as catalogos_router
 from app.modules.proveedores.adapters.api.routes import router as proveedores_router
 from app.modules.usuarios.adapters.api.routes import (
     auth_router,
@@ -86,6 +87,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(tareas_permisos_router, prefix=API_PREFIX)
     app.include_router(perfiles_router, prefix=API_PREFIX)
     app.include_router(proveedores_router, prefix=API_PREFIX)
+    app.include_router(catalogos_router, prefix=API_PREFIX)
     return app
 
 
