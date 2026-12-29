@@ -106,3 +106,88 @@ class PermisoTareaOut(BaseModel):
             ctaedicio=p.ctaedicio,
             ctaconsul=p.ctaconsul,
         )
+
+
+class NivelOut(BaseModel):
+    """NivelUsuarioSerializer (escnivus)."""
+
+    nvlclave: str
+    nvldescri: str
+
+    @classmethod
+    def desde(cls, n: Any) -> "NivelOut":
+        return cls(nvlclave=n.cnuclave, nvldescri=n.cnudescri)
+
+
+class TareaOut(BaseModel):
+    """TareaSerializer (esctarea)."""
+
+    tarclave: str
+    tardescr: str | None
+    tarinter: str | None
+    ctacomando: str | None
+    ctamodal: bool
+    ctaedicio: bool
+    ctaconsul: bool
+
+    @classmethod
+    def desde(cls, t: Any) -> "TareaOut":
+        return cls(
+            tarclave=t.ctaclave,
+            tardescr=t.ctadescri,
+            tarinter=t.ctainterf,
+            ctacomando=t.ctacomando,
+            ctamodal=t.ctamodal,
+            ctaedicio=t.ctaedicio,
+            ctaconsul=t.ctaconsul,
+        )
+
+
+class UsuarioPerfilData(BaseModel):
+    """Datos anidados del usuario de Django en PerfilUsuarioSerializer."""
+
+    username: str | None
+    email: str | None
+    first_name: str | None
+    last_name: str | None
+    is_active: bool
+
+
+class PerfilOut(BaseModel):
+    """PerfilUsuarioSerializer (usuarios_perfilusuario)."""
+
+    id: int
+    user: int
+    cusclave: str
+    cunivusu: str | None
+    custelef: str | None
+    cusactivo: bool
+    cusfecult: str | None
+    usuario_username: str | None
+    usuario_email: str | None
+    usuario_data: UsuarioPerfilData | None = None
+
+    @classmethod
+    def desde(cls, p: Any, username: str | None, email: str | None) -> "PerfilOut":
+        return cls(
+            id=p.id,
+            user=p.user,
+            cusclave=p.cusclave,
+            cunivusu=p.cunivusu,
+            custelef=p.custelef,
+            cusactivo=p.cusactivo,
+            cusfecult=fecha_hora_drf(p.cusfecult),
+            usuario_username=username,
+            usuario_email=email,
+            usuario_data=(
+                UsuarioPerfilData(
+                    username=username,
+                    email=email,
+                    first_name=None,
+                    last_name=None,
+                    is_active=False,
+                )
+                if username is not None
+                else None
+            ),
+        )

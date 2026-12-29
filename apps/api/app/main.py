@@ -13,7 +13,14 @@ from app.core.errors import registrar_manejadores
 from app.core.logging import configurar_logging, registrar_peticion
 from app.core.redis import create_redis
 from app.core.security import JWTService
-from app.modules.usuarios.adapters.api.routes import auth_router, usuarios_router
+from app.modules.usuarios.adapters.api.routes import (
+    auth_router,
+    niveles_router,
+    perfiles_router,
+    tareas_permisos_router,
+    tareas_router,
+    usuarios_router,
+)
 
 API_PREFIX = "/api/v2"
 
@@ -73,6 +80,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router, prefix=API_PREFIX)
     app.include_router(auth_router, prefix=API_PREFIX)
     app.include_router(usuarios_router, prefix=API_PREFIX)
+    app.include_router(niveles_router, prefix=API_PREFIX)
+    app.include_router(tareas_router, prefix=API_PREFIX)
+    app.include_router(tareas_permisos_router, prefix=API_PREFIX)
+    app.include_router(perfiles_router, prefix=API_PREFIX)
     return app
 
 
