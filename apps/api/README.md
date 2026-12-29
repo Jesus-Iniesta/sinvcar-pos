@@ -12,12 +12,13 @@ docker compose -f infra/compose.dev.yml up -d
 # API (desde apps/api)
 cp .env.example .env          # y ajusta los valores
 uv sync
-uv run uvicorn app.main:app --reload
+uv run fastapi dev            # detecta app/main.py y recarga al guardar
 curl localhost:8000/api/v2/health
 
-# Calidad
-uv run ruff check . && uv run ruff format --check .
-uv run mypy
+# En producción/CI también sirve: uv run fastapi run (o uvicorn app.main:app)
+
+# Calidad (desde apps/api o con `make check` en la raíz del repo)
+make check                    # ruff check, ruff format --check, mypy y pytest
 uv run pytest                 # las pruebas de integración necesitan Docker
 ```
 

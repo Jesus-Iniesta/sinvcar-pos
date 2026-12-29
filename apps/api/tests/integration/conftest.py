@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 from collections.abc import AsyncIterator, Iterator
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -14,12 +15,12 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.core.config import Settings
-from app.core.db import LegacyBase
 from app.main import create_app
 from tests.fixtures.django_ref import CLAVE_FICTICIA
 
 POSTGRES_IMAGE = "postgres:18-alpine"
 REDIS_IMAGE = "redis:7-alpine"
+ESQUEMA_SQL = Path(__file__).resolve().parent.parent / "fixtures" / "esquema_test.sql"
 
 
 def _configurar_docker_host() -> None:
@@ -84,16 +85,13 @@ def redis_url() -> Iterator[str]:
 
 @pytest.fixture(scope="session")
 async def legacy_schema(postgres_url: str) -> AsyncIterator[str]:
-    """Crea en el contenedor las tablas legadas mapeadas (sin datos reales)."""
-    import app.modules.catalogos.adapters.db.models
-    import app.modules.estadisticas.adapters.db.models
-    import app.modules.inventario.adapters.db.models
-    import app.modules.proveedores.adapters.db.models
-    import app.modules.usuarios.adapters.db.models  # noqa: F401
-
+    """Crea en el contenedor las tablas legadas desde el script SQL de fixture."""
+    sql = ESQUEMA_SQL.read_text(encoding="utf-8")
     engine = create_async_engine(postgres_url)
     async with engine.begin() as conn:
-        await conn.run_sync(LegacyBase.metadata.create_all)
+        for sentencia in sql.split(";"):
+            if sentencia.strip():
+                await conn.exec_driver_sql(sentencia)
     await engine.dispose()
     yield postgres_url
 
