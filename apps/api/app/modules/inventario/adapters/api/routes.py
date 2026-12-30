@@ -1,6 +1,7 @@
 """Rutas de inventario (lectura) bajo /api/v2."""
 
 import json
+from collections.abc import Sequence
 from datetime import datetime
 from typing import Annotated, Any
 
@@ -26,6 +27,7 @@ from app.modules.inventario.adapters.api.schemas import (
 )
 from app.modules.inventario.application import queries
 from app.modules.usuarios.adapters.api.deps import current_user
+from app.shared.cache import CacheCatalogosDep
 from app.shared.formatos import fecha_drf
 from app.shared.pagination import PageNumberPagination
 
@@ -60,7 +62,7 @@ def _bool_null(valor: str | None) -> bool | None:
 def _paginar(
     request: Request,
     total: int,
-    resultados: list[object],
+    resultados: Sequence[object],
     page: int,
     page_size: int,
 ) -> dict[str, Any]:
@@ -83,22 +85,41 @@ def _float_o_none(valor: Any) -> float | None:
 
 @router.get("/marcas", response_model=list[MarcaOut], responses=_ERRORES_GET)
 async def listar_marcas(
+    request: Request,
     session: SessionDep,
+    cache: CacheCatalogosDep,
     search: str | None = Query(None),
     ordering: str | None = Query(None),
 ) -> list[MarcaOut]:
     """MarcaViewSet.list sin paginación."""
-    rows = await queries.listar_marcas(session, search=search, ordering=ordering)
-    return [MarcaOut.desde(r) for r in rows]
+
+    async def calcular() -> list[dict[str, Any]]:
+        rows = await queries.listar_marcas(session, search=search, ordering=ordering)
+        return [MarcaOut.desde(r).model_dump(mode="json") for r in rows]
+
+    resultado = await cache.obtener_o_calcular(cache.clave("inventario:marcas", request), calcular)
+    return [MarcaOut.model_validate(item) for item in resultado]
 
 
 @router.get("/marcas/{cmaclave}", response_model=MarcaOut, responses=_ERRORES_GET)
-async def obtener_marca(cmaclave: str, session: SessionDep) -> MarcaOut:
+async def obtener_marca(
+    cmaclave: str,
+    request: Request,
+    session: SessionDep,
+    cache: CacheCatalogosDep,
+) -> MarcaOut:
     """MarcaViewSet.retrieve."""
-    row = await queries.obtener_marca(session, cmaclave)
-    if row is None:
+
+    async def calcular() -> dict[str, Any] | None:
+        row = await queries.obtener_marca(session, cmaclave)
+        if row is None:
+            return None
+        return MarcaOut.desde(row).model_dump(mode="json")
+
+    resultado = await cache.obtener_o_calcular(cache.clave("inventario:marcas", request), calcular)
+    if resultado is None:
         raise not_found()
-    return MarcaOut.desde(row)
+    return MarcaOut.model_validate(resultado)
 
 
 # ============================================================================
@@ -110,32 +131,48 @@ async def obtener_marca(cmaclave: str, session: SessionDep) -> MarcaOut:
 async def listar_unidades_medida(
     request: Request,
     session: SessionDep,
+    cache: CacheCatalogosDep,
     search: str | None = Query(None),
     ordering: str | None = Query(None),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1),
 ) -> dict[str, Any]:
     """UnidadMedidaViewSet.list con paginación, búsqueda y orden."""
-    total = await queries.contar_unidades_medida(session, search=search)
-    rows = await queries.listar_unidades_medida(
-        session, search=search, ordering=ordering, page=page, page_size=page_size
-    )
-    return _paginar(
-        request,
-        total,
-        [UnidadMedidaOut.desde(r) for r in rows],
-        page,
-        page_size,
+
+    async def calcular() -> dict[str, Any]:
+        total = await queries.contar_unidades_medida(session, search=search)
+        rows = await queries.listar_unidades_medida(
+            session, search=search, ordering=ordering, page=page, page_size=page_size
+        )
+        resultados = [UnidadMedidaOut.desde(r).model_dump(mode="json") for r in rows]
+        return _paginar(request, total, resultados, page, page_size)
+
+    return await cache.obtener_o_calcular(
+        cache.clave("inventario:unidades-medida", request), calcular
     )
 
 
 @router.get("/unidades-medida/{cumclave}", response_model=UnidadMedidaOut, responses=_ERRORES_GET)
-async def obtener_unidad_medida(cumclave: str, session: SessionDep) -> UnidadMedidaOut:
+async def obtener_unidad_medida(
+    cumclave: str,
+    request: Request,
+    session: SessionDep,
+    cache: CacheCatalogosDep,
+) -> UnidadMedidaOut:
     """UnidadMedidaViewSet.retrieve."""
-    row = await queries.obtener_unidad_medida(session, cumclave)
-    if row is None:
+
+    async def calcular() -> dict[str, Any] | None:
+        row = await queries.obtener_unidad_medida(session, cumclave)
+        if row is None:
+            return None
+        return UnidadMedidaOut.desde(row).model_dump(mode="json")
+
+    resultado = await cache.obtener_o_calcular(
+        cache.clave("inventario:unidades-medida", request), calcular
+    )
+    if resultado is None:
         raise not_found()
-    return UnidadMedidaOut.desde(row)
+    return UnidadMedidaOut.model_validate(resultado)
 
 
 # ============================================================================
@@ -147,26 +184,46 @@ async def obtener_unidad_medida(cumclave: str, session: SessionDep) -> UnidadMed
 async def listar_hacienda(
     request: Request,
     session: SessionDep,
+    cache: CacheCatalogosDep,
     search: str | None = Query(None),
     ordering: str | None = Query(None),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1),
 ) -> dict[str, Any]:
     """HaciendaViewSet.list de inventario."""
-    total = await queries.contar_hacienda(session, search=search)
-    rows = await queries.listar_hacienda(
-        session, search=search, ordering=ordering, page=page, page_size=page_size
-    )
-    return _paginar(request, total, [HaciendaOut.desde(r) for r in rows], page, page_size)
+
+    async def calcular() -> dict[str, Any]:
+        total = await queries.contar_hacienda(session, search=search)
+        rows = await queries.listar_hacienda(
+            session, search=search, ordering=ordering, page=page, page_size=page_size
+        )
+        resultados = [HaciendaOut.desde(r).model_dump(mode="json") for r in rows]
+        return _paginar(request, total, resultados, page, page_size)
+
+    return await cache.obtener_o_calcular(cache.clave("inventario:hacienda", request), calcular)
 
 
 @router.get("/hacienda/{chaclave}", response_model=HaciendaOut, responses=_ERRORES_GET)
-async def obtener_hacienda(chaclave: str, session: SessionDep) -> HaciendaOut:
+async def obtener_hacienda(
+    chaclave: str,
+    request: Request,
+    session: SessionDep,
+    cache: CacheCatalogosDep,
+) -> HaciendaOut:
     """HaciendaViewSet.retrieve de inventario."""
-    row = await queries.obtener_hacienda(session, chaclave)
-    if row is None:
+
+    async def calcular() -> dict[str, Any] | None:
+        row = await queries.obtener_hacienda(session, chaclave)
+        if row is None:
+            return None
+        return HaciendaOut.desde(row).model_dump(mode="json")
+
+    resultado = await cache.obtener_o_calcular(
+        cache.clave("inventario:hacienda", request), calcular
+    )
+    if resultado is None:
         raise not_found()
-    return HaciendaOut.desde(row)
+    return HaciendaOut.model_validate(resultado)
 
 
 # ============================================================================
@@ -471,32 +528,46 @@ async def obtener_articulo_almacen(id_: int, session: SessionDep) -> ArticuloAlm
 async def listar_parametros(
     request: Request,
     session: SessionDep,
+    cache: CacheCatalogosDep,
     ordering: str | None = Query(None),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1),
 ) -> dict[str, Any]:
     """ParametrosViewSet.list."""
-    total = await queries.contar_parametros(session)
-    rows = await queries.listar_parametros(
-        session, ordering=ordering, page=page, page_size=page_size
-    )
-    base_url = str(request.base_url)
-    return _paginar(
-        request,
-        total,
-        [ParametrosOut.desde(r, base_url) for r in rows],
-        page,
-        page_size,
-    )
+
+    async def calcular() -> dict[str, Any]:
+        total = await queries.contar_parametros(session)
+        rows = await queries.listar_parametros(
+            session, ordering=ordering, page=page, page_size=page_size
+        )
+        base_url = str(request.base_url)
+        resultados = [ParametrosOut.desde(r, base_url).model_dump(mode="json") for r in rows]
+        return _paginar(request, total, resultados, page, page_size)
+
+    return await cache.obtener_o_calcular(cache.clave("inventario:parametros", request), calcular)
 
 
 @router.get("/parametros/{id_}", response_model=ParametrosOut, responses=_ERRORES_GET)
-async def obtener_parametro(id_: int, request: Request, session: SessionDep) -> ParametrosOut:
+async def obtener_parametro(
+    id_: int,
+    request: Request,
+    session: SessionDep,
+    cache: CacheCatalogosDep,
+) -> ParametrosOut:
     """ParametrosViewSet.retrieve."""
-    row = await queries.obtener_parametro(session, id_)
-    if row is None:
+
+    async def calcular() -> dict[str, Any] | None:
+        row = await queries.obtener_parametro(session, id_)
+        if row is None:
+            return None
+        return ParametrosOut.desde(row, str(request.base_url)).model_dump(mode="json")
+
+    resultado = await cache.obtener_o_calcular(
+        cache.clave("inventario:parametros", request), calcular
+    )
+    if resultado is None:
         raise not_found()
-    return ParametrosOut.desde(row, str(request.base_url))
+    return ParametrosOut.model_validate(resultado)
 
 
 # ============================================================================

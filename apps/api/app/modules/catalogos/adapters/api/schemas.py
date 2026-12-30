@@ -4,6 +4,8 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from app.shared.formatos import decimal_drf, fecha_drf
+
 # ============================================================================
 # Clientes (escclien)
 # ============================================================================
@@ -130,9 +132,9 @@ class EmpleadoOut(BaseModel):
             emconsecu=p.emconsecu,
             emalmacen=p.emalmacen,
             emnombre=p.emnombre,
-            emfeching=p.emfeching,
-            emfechter=p.emfechter,
-            emfechnac=p.emfechnac,
+            emfeching=fecha_drf(p.emfeching),
+            emfechter=fecha_drf(p.emfechter),
+            emfechnac=fecha_drf(p.emfechnac),
             emdirecci=p.emdirecci,
             emtelefon=p.emtelefon,
             ememail=p.ememail,
@@ -140,7 +142,7 @@ class EmpleadoOut(BaseModel):
             emrespons=p.emrespons,
             emnomina=p.emnomina,
             emformpag=p.emformpag,
-            emsueldo=str(p.emsueldo) if p.emsueldo is not None else None,
+            emsueldo=decimal_drf(p.emsueldo),
             empseudon=p.empseudon,
         )
 
@@ -166,7 +168,7 @@ class HaciendaOut(BaseModel):
         return cls(
             chaclave=p.chaclave,
             chadescri=p.chadescri,
-            chainivig=p.chainivig,
+            chainivig=fecha_drf(p.chainivig),
             chafinvig=p.chafinvig,
             chaivatra=p.chaivatra,
             chaieps=p.chaieps,
@@ -217,10 +219,10 @@ class GastoListOut(BaseModel):
     def desde(cls, p: Any) -> "GastoListOut":
         return cls(
             gaconsecu=p.gaconsecu,
-            gafecha=p.gafecha,
+            gafecha=fecha_drf(p.gafecha),
             gaconcept=p.gaconcept,
             gadescrip=p.gadescrip,
-            gamontefe=str(p.gamontefe) if p.gamontefe is not None else None,
+            gamontefe=decimal_drf(p.gamontefe),
             gaestado=p.gaestado,
             gaalmacen=p.gaalmacen,
         )
@@ -246,11 +248,11 @@ class GastoOut(BaseModel):
     def desde(cls, p: Any) -> "GastoOut":
         return cls(
             gaconsecu=p.gaconsecu,
-            gafecha=p.gafecha,
+            gafecha=fecha_drf(p.gafecha),
             gaconcept=p.gaconcept,
-            gamontefe=str(p.gamontefe) if p.gamontefe is not None else None,
-            gacantida=str(p.gacantida) if p.gacantida is not None else None,
-            gamontche=str(p.gamontche) if p.gamontche is not None else None,
+            gamontefe=decimal_drf(p.gamontefe),
+            gacantida=decimal_drf(p.gacantida),
+            gamontche=decimal_drf(p.gamontche),
             ganumeche=p.ganumeche,
             gafolio=p.gafolio,
             gadescrip=p.gadescrip,

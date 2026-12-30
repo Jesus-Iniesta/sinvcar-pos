@@ -39,6 +39,8 @@ class Settings(BaseSettings):
 
     # Segundos que se cachean en Redis las tareas (esdtarpe) de cada usuario.
     TAREAS_CACHE_SECONDS: int = Field(default=300, ge=0)
+    # Segundos que se cachean en Redis los catálogos de lectura (0 desactiva).
+    CATALOGOS_CACHE_SECONDS: int = Field(default=60, ge=0)
 
     # Orígenes permitidos, separados por comas (mismo formato que
     # CORS_ALLOWED_ORIGINS en Django). NoDecode evita que se interprete como JSON.

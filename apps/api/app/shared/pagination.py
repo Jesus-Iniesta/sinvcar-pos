@@ -4,7 +4,7 @@ Devuelve respuestas con la forma `{"count", "next", "previous", "results"}`,
 donde `next` y `previous` son URLs absolutas (o `None`).
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 
@@ -57,7 +57,7 @@ class PageNumberPagination:
     def get_paginated_response(
         self,
         total: int,
-        results: list[object],
+        results: Sequence[object],
         base_url: str,
         extra_params: Mapping[str, object] | None = None,
     ) -> dict[str, object | None]:
