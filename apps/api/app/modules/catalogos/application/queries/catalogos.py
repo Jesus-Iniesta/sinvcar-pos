@@ -17,6 +17,7 @@ from app.modules.catalogos.adapters.db.models import (
     Escuso,
     Esdgasto,
 )
+from app.shared.filtros import aplicar_busqueda_drf, aplicar_ordenamiento_drf
 
 # ============================================================================
 # Clientes (escclien)
@@ -172,14 +173,18 @@ async def listar_hacienda(
     session: AsyncSession,
     *,
     search: str | None = None,
+    ordering: str | None = None,
     page: int = 1,
     page_size: int = 20,
 ) -> Sequence[Any]:
-    stmt = select(Eschacie).order_by(Eschacie.chaclave)
-    if search:
-        stmt = stmt.where(
-            Eschacie.chadescri.ilike(f"%{search}%") | Eschacie.chaclave.ilike(f"%{search}%")
-        )
+    stmt = select(Eschacie)
+    stmt = aplicar_busqueda_drf(stmt, [Eschacie.chadescri, Eschacie.chaclave], search)
+    stmt = aplicar_ordenamiento_drf(
+        stmt,
+        {"chaclave": Eschacie.chaclave, "chadescri": Eschacie.chadescri},
+        ordering,
+        ["chaclave"],
+    )
     offset = (page - 1) * page_size
     stmt = stmt.offset(offset).limit(page_size)
     result = await session.execute(stmt)
@@ -188,10 +193,7 @@ async def listar_hacienda(
 
 async def contar_hacienda(session: AsyncSession, *, search: str | None = None) -> int:
     stmt = select(func.count()).select_from(Eschacie)
-    if search:
-        stmt = stmt.where(
-            Eschacie.chadescri.ilike(f"%{search}%") | Eschacie.chaclave.ilike(f"%{search}%")
-        )
+    stmt = aplicar_busqueda_drf(stmt, [Eschacie.chadescri, Eschacie.chaclave], search)
     result = await session.execute(stmt)
     return result.scalar() or 0
 
