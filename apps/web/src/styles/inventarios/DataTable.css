@@ -1,0 +1,55 @@
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #2a2a2a;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: max-content;
+}
+
+th,
+td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #333;
+    color: #333;
+    white-space: nowrap;
+}
+
+thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.sticky-col {
+    position: sticky;
+    left: 0;
+    background: #667eea;
+    color: #eee;
+    z-index: 3;
+}
+
+tbody tr:hover {
+    background: #646cffaa;
+    cursor: pointer;
+}
+
+tbody tr.selected {
+    background: #646cffaa;
+    color: #eee;
+}
+
+input[type="text"],
+input[type="number"] {
+    width: 100%;
+    color: #333;
+    border: 1px solid #444;
+    padding: 4px;
+}
+
+input[type="checkbox"] {
+    transform: scale(1.1);
+}

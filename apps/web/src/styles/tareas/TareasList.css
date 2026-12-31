@@ -1,0 +1,623 @@
+/* Lista de Tareas */
+.tareas-list {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+/* Sección de búsqueda */
+.search-section {
+  margin-bottom: 1.5rem;
+}
+
+.search-form {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.search-input {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.btn-search,
+.btn-clear {
+  padding: 0.75rem 1.25rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  min-width: auto;
+}
+
+.btn-search {
+  background: #667eea;
+  color: white;
+  flex-shrink: 0;
+}
+
+.btn-search:hover {
+  background: #5568d3;
+  transform: translateY(-1px);
+}
+
+.btn-clear {
+  background: #f8f9fa;
+  color: #e74c3c;
+  border: 2px solid #e74c3c;
+}
+
+.btn-clear:hover {
+  background: #e74c3c;
+  color: white;
+}
+
+/* Estado vacío */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: #999;
+}
+
+.empty-state p {
+  font-size: 1.2rem;
+  margin: 0.5rem 0;
+}
+
+.empty-subtitle {
+  font-size: 0.95rem !important;
+  color: #bbb;
+}
+
+/* Tabla de tareas */
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 400px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  position: relative;
+}
+
+.tareas-table {
+  width: 100% !important;
+  min-width: 882px !important;
+  border-collapse: collapse;
+  background: white;
+  font-size: 0.95rem;
+  table-layout: fixed;
+}
+
+.tareas-table thead {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.tareas-table thead th {
+  padding: 0.4rem 0.8rem;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tareas-table thead th:first-child {
+  border-top-left-radius: 12px;
+}
+
+.tareas-table thead th:last-child {
+  border-top-right-radius: 12px;
+}
+
+/* Columnas */
+.col-codigo {
+  width: 12%;
+}
+
+.col-descripcion {
+  width: 60%;
+}
+
+.col-interfaz {
+  width: 13%;
+}
+
+.col-comando {
+  width: 18%;
+}
+
+.col-flag {
+  width: 10%;
+  min-width: 72px;
+  text-align: center;
+}
+
+.col-acciones {
+  width: 20%;
+  min-width: 140px;
+  text-align: center;
+}
+
+/* Filas */
+.tarea-row {
+  border-bottom: 1px solid #e0e0e0;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.tarea-row:hover {
+  background: #f8f9fa;
+}
+
+.tarea-row.selected {
+  background: #e8eeff;
+  border-left: 4px solid #667eea;
+}
+
+.tarea-row td {
+  padding: 0.25rem 0.6rem;
+  vertical-align: middle;
+}
+
+/* Badge de código */
+.codigo-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 0.3rem 0.7rem;
+  border-radius: 16px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.25);
+}
+
+/* Tag de interfaz */
+.interfaz-tag {
+  display: inline-block;
+  background: #f8f9fa;
+  color: #667eea;
+  padding: 0.3rem 0.8rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border: 1px solid #e0e0e0;
+}
+
+.text-muted {
+  color: #999;
+}
+
+/* Acciones */
+.acciones-group {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.btn-action {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-edit {
+  background: #667eea;
+  color: white;
+}
+
+.btn-edit:hover {
+  background: #5568d3;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.btn-delete {
+  background: #fee;
+  color: #e74c3c;
+}
+
+.btn-delete:hover {
+  background: #e74c3c;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(231, 76, 60, 0.4);
+}
+
+/* Footer de lista */
+.list-footer {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.list-footer p {
+  margin: 0;
+  color: #666;
+}
+
+.list-footer strong {
+  color: #667eea;
+  font-weight: 600;
+}
+
+/* Grid de 2 columnas: tareas (60%) y permisos (40%) */
+.tareas-list .tareas-grid {
+  display: grid !important;
+  grid-template-columns: 60fr 40fr !important;
+  gap: 1rem !important;
+  align-items: start;
+  min-height: 600px;
+  width: 100% !important;
+  max-width: none !important;
+}
+
+/* Columna de tareas (izquierda) */
+.tareas-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+}
+
+/* Columna de permisos (derecha) */
+.permisos-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+}
+
+/* Grid para las dos tablas de permisos lado a lado */
+.permisos-tables-grid {
+  display: grid;
+  grid-template-columns: 35fr 65fr;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+/* Títulos de columnas */
+.column-title {
+  margin: 0 0 1rem 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #333;
+  padding-bottom: 0.75rem;
+  border-bottom: 3px solid #667eea;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.column-title::before {
+  content: '';
+  width: 4px;
+  height: 24px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 2px;
+}
+
+/* Estados de permisos */
+.permisos-empty,
+.permisos-loading {
+  padding: 4rem 2rem;
+  text-align: center;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e8eeff 100%);
+  border-radius: 12px;
+  color: #999;
+  font-size: 1.1rem;
+  border: 2px dashed #d0d0d0;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.permisos-loading {
+  background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* Contenedor de tabla de permisos */
+.permisos-table-container {
+  background: white;
+  border-radius: 12px;
+  padding: 0.75rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e8eeff;
+  transition: all 0.3s ease;
+}
+
+.permisos-table-container:hover {
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.15);
+  border-color: #667eea;
+}
+
+/* Información de tarea seleccionada */
+.permisos-info {
+  padding: 0.5rem 0.75rem;
+  background: linear-gradient(135deg, #e8eeff 0%, #f8f9fa 100%);
+  border-left: 5px solid #667eea;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+  font-size: 0.8rem;
+  color: #333;
+  box-shadow: 0 2px 6px rgba(102, 126, 234, 0.1);
+  line-height: 1.3;
+}
+
+.permisos-info strong {
+  color: #667eea;
+  font-weight: 700;
+}
+
+/* Tabla de permisos */
+.permisos-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.permisos-table thead {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.permisos-table thead th {
+  padding: 0.2rem 0.4rem;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  line-height: 1.2;
+}
+
+.permisos-table thead th:first-child {
+  border-top-left-radius: 8px;
+}
+
+.permisos-table thead th:last-child {
+  border-top-right-radius: 8px;
+}
+
+.permisos-table tbody tr {
+  border-bottom: 1px solid #f0f0f0;
+  transition: background 0.2s ease;
+}
+
+.permisos-table tbody tr:hover {
+  background: #f8f9fa;
+}
+
+.permisos-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.permisos-table tbody td {
+  padding: 0.15rem 0.4rem;
+  vertical-align: middle;
+  color: #333;
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+.permisos-table tbody td:first-child {
+  font-weight: 600;
+  color: #667eea;
+}
+
+.permisos-table .text-muted {
+  color: #999;
+  font-style: italic;
+  text-align: center;
+  padding: 2rem;
+}
+
+/* Footer de tabla de permisos */
+.table-footer {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e8eeff 100%);
+  border-radius: 8px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #666;
+  font-weight: 500;
+}
+
+.table-footer strong {
+  color: #667eea;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .tareas-grid {
+    gap: 1.5rem;
+  }
+
+  .column-title {
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 992px) {
+  .tareas-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .permisos-column {
+    position: relative;
+    top: 0;
+  }
+
+  .permisos-empty,
+  .permisos-loading {
+    min-height: 200px;
+    padding: 3rem 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .search-form {
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    width: 100%;
+  }
+
+  .btn-search,
+  .btn-clear {
+    flex: 1;
+  }
+
+  .table-container {
+    margin: 0 -0.5rem;
+    border-radius: 8px;
+  }
+
+  .tareas-table {
+    min-width: 600px;
+  }
+
+  .tareas-table thead th,
+  .tarea-row td {
+    padding: 0.9rem 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  .codigo-badge {
+    padding: 0.3rem 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .btn-action {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+
+  .permisos-table-container {
+    padding: 1rem;
+  }
+
+  .column-title {
+    font-size: 1rem;
+  }
+
+  .permisos-info {
+    padding: 0.75rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  .permisos-table thead th,
+  .permisos-table tbody td {
+    padding: 0.75rem 1rem;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .tareas-grid {
+    gap: 1.5rem;
+  }
+
+  .search-form {
+    gap: 0.5rem;
+  }
+
+  .btn-search,
+  .btn-clear {
+    padding: 0.6rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  .column-title {
+    font-size: 0.95rem;
+  }
+
+  .column-title::before {
+    width: 3px;
+    height: 20px;
+  }
+
+  .permisos-table-container {
+    padding: 0.75rem;
+  }
+
+  .table-footer {
+    padding: 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .permisos-empty,
+  .permisos-loading {
+    padding: 2rem 1rem;
+    font-size: 0.95rem;
+    min-height: 150px;
+  }
+}
+
+/* Scroll suave en tabla de tareas */
+.table-container {
+  scrollbar-width: thin;
+  scrollbar-color: #667eea #f0f0f0;
+}
+
+.table-container::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.table-container::-webkit-scrollbar-track {
+  background: #f0f0f0;
+  border-radius: 4px;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+  background: #667eea;
+  border-radius: 4px;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+  background: #5568d3;
+}

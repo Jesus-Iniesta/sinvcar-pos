@@ -1,0 +1,238 @@
+/* Mis Tareas */
+.mis-tareas {
+  width: 100%;
+}
+
+.mis-tareas-header {
+  margin-bottom: 2rem;
+}
+
+.mis-tareas-header h2 {
+  margin: 0 0 0.5rem 0;
+  color: #333;
+  font-size: 1.5rem;
+}
+
+.subtitle {
+  color: #666;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.subtitle strong {
+  color: #667eea;
+  font-weight: 600;
+}
+
+/* Estado vacío */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: #999;
+}
+
+.empty-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.empty-state p {
+  font-size: 1.2rem;
+  margin: 0.5rem 0;
+}
+
+.empty-subtitle {
+  font-size: 0.95rem !important;
+  color: #bbb;
+}
+
+/* Grid de tareas */
+.tareas-grid {
+  display: grid !important;
+  grid-template-columns: repeat(6, 1fr) !important;
+  gap: 0.5rem !important;
+  margin-bottom: 2rem;
+}
+
+/* Tarjeta de tarea */
+.tarea-card {
+  background: white;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.tarea-card:hover {
+  border-color: #667eea;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15);
+  transform: translateY(-2px);
+}
+
+/* Header de la tarjeta */
+.tarea-card-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 0.4rem 0.6rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tarea-codigo {
+  color: white;
+  font-weight: 700;
+  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 0.2rem 0.5rem;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.tarea-status {
+  padding: 0.3rem 0.6rem;
+  border-radius: 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.tarea-status.active {
+  background: rgba(255, 255, 255, 0.25);
+  color: white;
+}
+
+/* Body de la tarjeta */
+.tarea-card-body {
+  padding: 0.6rem;
+  flex: 1;
+}
+
+.tarea-nombre {
+  margin: 0 0 0.4rem 0;
+  color: #333;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.tarea-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.meta-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.2rem 0;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 0.75rem;
+}
+
+.meta-label {
+  color: #666;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.meta-value {
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+.meta-value.granted {
+  color: #27ae60;
+}
+
+.meta-value.denied {
+  color: #e74c3c;
+}
+
+/* Footer de la tarjeta */
+.tarea-card-footer {
+  padding: 0.4rem 0.6rem;
+  background: #f8f9fa;
+  border-top: 1px solid #e0e0e0;
+}
+
+.info-text {
+  color: #667eea;
+  font-size: 0.65rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  line-height: 1.2;
+}
+
+/* Info box */
+.info-box {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.2);
+}
+
+.info-icon {
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+
+.info-content {
+  flex: 1;
+}
+
+.info-content h4 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.1rem;
+}
+
+.info-content p {
+  margin: 0;
+  line-height: 1.6;
+  opacity: 0.95;
+  font-size: 0.95rem;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .tareas-grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .tareas-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mis-tareas-header h2 {
+    font-size: 1.3rem;
+  }
+
+  .tarea-card-header {
+    padding: 1rem;
+  }
+
+  .tarea-card-body {
+    padding: 1.2rem;
+  }
+
+  .tarea-nombre {
+    font-size: 1rem;
+  }
+
+  .info-box {
+    flex-direction: column;
+    text-align: center;
+  }
+}

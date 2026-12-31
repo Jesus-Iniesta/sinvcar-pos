@@ -1,0 +1,45 @@
+.small-info-card {
+    width: 30%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.small-info-card__title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #555;
+}
+
+.small-info-card__content {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    align-items: center;
+}
+
+.small-info-card__icon {
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.small-info-card__right {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.small-info-card__label {
+    font-size: 0.8rem;
+    color: #777;
+}
+
+.small-info-card__value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #111;
+}

@@ -1,0 +1,164 @@
+.usuarios-list {
+  width: 100%;
+}
+
+.filters {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.search-input,
+.filter-select {
+  padding: 0.7rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 250px;
+}
+
+.search-input:focus,
+.filter-select:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.filter-select {
+  min-width: 180px;
+}
+
+.table-container {
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+}
+
+.usuarios-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1200px;
+}
+
+.usuarios-table thead {
+  background: #f5f5f5;
+}
+
+.usuarios-table th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: #333;
+  border-bottom: 2px solid #ddd;
+  white-space: nowrap;
+}
+
+.usuarios-table td {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid #eee;
+}
+
+.usuarios-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.usuarios-table tbody tr:hover {
+  background: #f9f9f9;
+}
+
+.usuarios-table tbody tr.inactive {
+  opacity: 0.6;
+  background: #f5f5f5;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.status-badge.active {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-badge.inactive {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.actions button {
+  background: none;
+  border: none;
+  font-size: 1.3rem;
+  cursor: pointer;
+  padding: 0.3rem;
+  transition: transform 0.2s ease;
+  border-radius: 4px;
+}
+
+.actions button:hover {
+  transform: scale(1.2);
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.btn-edit:hover {
+  background: rgba(255, 193, 7, 0.2);
+}
+
+.btn-tasks:hover {
+  background: rgba(13, 202, 240, 0.2);
+}
+
+.btn-password:hover {
+  background: rgba(111, 66, 193, 0.2);
+}
+
+.btn-toggle:hover {
+  background: rgba(0, 123, 255, 0.2);
+}
+
+.btn-delete:hover {
+  background: rgba(220, 53, 69, 0.2);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .filters {
+    flex-direction: column;
+  }
+
+  .search-input,
+  .filter-select {
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .table-container {
+    font-size: 0.85rem;
+  }
+
+  .usuarios-table th,
+  .usuarios-table td {
+    padding: 0.6rem 0.5rem;
+  }
+
+  .actions button {
+    font-size: 1.1rem;
+  }
+}

@@ -1,0 +1,586 @@
+/* ═══════════════════════════════════════════════════════════
+   Manufactura – Variables de color por almacén
+   ═══════════════════════════════════════════════════════════ */
+.manufactura-page {
+  --alm-base: #607d8b;
+  --alm-dark: #455a64;
+  --alm-light: #b0bec5;
+  --alm-bg: linear-gradient(120deg, #eef3f8 0%, #dbe6f0 100%);
+  --alm-header-bg: linear-gradient(135deg, #eceff1 0%, #cfd8dc 100%);
+  --alm-input-bg: linear-gradient(135deg, #eceff1 0%, #cfd8dc 100%);
+  --alm-badge-bg: linear-gradient(135deg, #eceff1 0%, #cfd8dc 100%);
+  --alm-badge-border: #b0bec5;
+}
+
+/* A = Rojo */
+.manufactura-page[data-almacen="A"] {
+  --alm-base: #b71c1c;
+  --alm-dark: #7f0000;
+  --alm-light: #e57373;
+  --alm-bg: linear-gradient(120deg, #fbe9e7 0%, #ffcdd2 100%);
+  --alm-header-bg: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+  --alm-input-bg: linear-gradient(135deg, #ffebee 0%, #ef9a9a 100%);
+  --alm-badge-bg: linear-gradient(135deg, #ffcdd2 0%, #ef9a9a 100%);
+  --alm-badge-border: #e57373;
+}
+
+/* B = Azul marino */
+.manufactura-page[data-almacen="B"] {
+  --alm-base: #0d47a1;
+  --alm-dark: #002171;
+  --alm-light: #5472d3;
+  --alm-bg: linear-gradient(120deg, #e8eaf6 0%, #bbdefb 100%);
+  --alm-header-bg: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  --alm-input-bg: linear-gradient(135deg, #e3f2fd 0%, #90caf9 100%);
+  --alm-badge-bg: linear-gradient(135deg, #bbdefb 0%, #90caf9 100%);
+  --alm-badge-border: #5472d3;
+}
+
+/* C = Verde oliva */
+.manufactura-page[data-almacen="C"] {
+  --alm-base: #556b2f;
+  --alm-dark: #33691e;
+  --alm-light: #8bc34a;
+  --alm-bg: linear-gradient(120deg, #f1f8e9 0%, #dcedc8 100%);
+  --alm-header-bg: linear-gradient(135deg, #f1f8e9 0%, #c5e1a5 100%);
+  --alm-input-bg: linear-gradient(135deg, #f1f8e9 0%, #aed581 100%);
+  --alm-badge-bg: linear-gradient(135deg, #dcedc8 0%, #aed581 100%);
+  --alm-badge-border: #8bc34a;
+}
+
+/* D = Café */
+.manufactura-page[data-almacen="D"] {
+  --alm-base: #5d4037;
+  --alm-dark: #3e2723;
+  --alm-light: #a1887f;
+  --alm-bg: linear-gradient(120deg, #efebe9 0%, #d7ccc8 100%);
+  --alm-header-bg: linear-gradient(135deg, #efebe9 0%, #d7ccc8 100%);
+  --alm-input-bg: linear-gradient(135deg, #efebe9 0%, #bcaaa4 100%);
+  --alm-badge-bg: linear-gradient(135deg, #d7ccc8 0%, #bcaaa4 100%);
+  --alm-badge-border: #a1887f;
+}
+
+/* E = Morado */
+.manufactura-page[data-almacen="E"] {
+  --alm-base: #6a1b9a;
+  --alm-dark: #4a148c;
+  --alm-light: #ab47bc;
+  --alm-bg: linear-gradient(120deg, #f3e5f5 0%, #e1bee7 100%);
+  --alm-header-bg: linear-gradient(135deg, #f3e5f5 0%, #ce93d8 100%);
+  --alm-input-bg: linear-gradient(135deg, #f3e5f5 0%, #ce93d8 100%);
+  --alm-badge-bg: linear-gradient(135deg, #e1bee7 0%, #ce93d8 100%);
+  --alm-badge-border: #ab47bc;
+}
+
+/* ═══════════════════════════════════════════════════════════ */
+
+.manufactura-page {
+  visibility: visible;
+  min-height: 100vh;
+  padding: 1rem;
+  background: var(--alm-bg);
+}
+
+.manufactura-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  background: var(--alm-header-bg);
+  border-radius: 12px;
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 0.8rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.manufactura-header h1 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--alm-base);
+}
+
+.manufactura-actions {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.manufactura-layout {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.manufactura-layout > aside {
+  width: 200px;
+  min-width: 200px;
+  position: sticky;
+  top: 1rem;
+  align-self: flex-start;
+}
+
+.manufactura-layout > .manufactura-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.manufactura-card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  padding: 0.5rem;
+}
+
+.manufactura-list-title,
+.manufactura-form-title {
+  margin: 0 0 0.35rem;
+  color: #37474f;
+  font-size: 0.8rem;
+}
+
+.manufactura-search {
+  width: 100%;
+  min-height: 26px;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  padding: 0.25rem 0.4rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.72rem;
+  box-sizing: border-box;
+}
+
+.manufactura-list {
+  max-height: 539px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.manufactura-list-item {
+  border: 1px solid #d9dee3;
+  border-radius: 6px;
+  background: #fff;
+  text-align: left;
+  padding: 0.25rem 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  cursor: pointer;
+}
+
+.manufactura-list-item.active {
+  border-color: var(--alm-base);
+  background: var(--alm-header-bg);
+}
+
+/* ── Aside deshabilitado en modo edición ── */
+.aside-disabled {
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.manufactura-list-item strong {
+  font-size: 0.7rem;
+  color: #263238;
+}
+
+.manufactura-list-item span {
+  font-size: 0.65rem;
+  color: #546e7a;
+}
+
+.manufactura-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(70px, 1fr));
+  grid-auto-rows: minmax(42px, auto);
+  gap: 0.3rem;
+}
+
+.manufactura-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.68rem;
+  color: #455a64;
+}
+
+.manufactura-grid input,
+.manufactura-grid select,
+.manufactura-grid textarea {
+  width: 100%;
+  height: 24px;
+  min-height: 24px;
+  max-height: 24px;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.7rem;
+  box-sizing: border-box;
+}
+
+.manufactura-grid textarea {
+  min-height: 40px;
+}
+
+.manufactura-full-width {
+  grid-column: 1 / -1;
+}
+
+.manufactura-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  color: #455a64;
+}
+
+.manufactura-checkbox-row label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.manufactura-error {
+  background: #ffebee;
+  border: 1px solid #ef9a9a;
+  color: #9a2020;
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.7rem;
+}
+
+.manufactura-loading {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  background: #263238;
+  color: #fff;
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.82rem;
+}
+
+.btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+  cursor: pointer;
+  background: var(--alm-base);
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+.btn:disabled {
+  background: var(--alm-light);
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--alm-base);
+}
+
+.btn-warning {
+  background: var(--alm-base);
+}
+
+.btn-danger {
+  background: var(--alm-dark);
+}
+
+.btn-back {
+  background: var(--alm-dark);
+}
+
+.btn-info {
+  background: var(--alm-base);
+}
+
+/* ── Almacén badge ── */
+.manufactura-header .estado-badge.header-almacen-badge {
+  background: var(--alm-badge-bg);
+  color: var(--alm-dark);
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--alm-badge-border);
+  white-space: nowrap;
+}
+
+.estado-abierto {
+  background: #fff3cd;
+  color: #664d03;
+  border: 1px solid #ffecb5;
+}
+
+/* ── Selector de artículos inline ── */
+.manufactura-articulo-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  margin-top: 0.5rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid #e8ecef;
+}
+
+.manufactura-articulo-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 90px;
+}
+
+.manufactura-articulo-campo label {
+  font-size: 0.68rem;
+  color: #455a64;
+}
+
+.manufactura-articulo-campo--wide {
+  flex: 1;
+  min-width: 0;
+}
+
+.manufactura-articulo-search-wrapper {
+  position: relative;
+}
+
+.manufactura-articulo-row .danger-gradient-input {
+  width: 100%;
+  height: 28px;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.76rem;
+  box-sizing: border-box;
+  background: var(--alm-input-bg);
+}
+
+.manufactura-articulo-row .danger-gradient-input:focus {
+  border-color: var(--alm-base);
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08);
+}
+
+.manufactura-articulo-search-wrapper .articulo-search-dropdown {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  max-height: 280px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+  z-index: 30;
+}
+
+.manufactura-articulo-search-wrapper .articulo-option {
+  width: 100%;
+  border: 0;
+  background: #fff;
+  text-align: left;
+  font-size: 0.76rem;
+  padding: 0.32rem 0.45rem;
+  cursor: pointer;
+}
+
+.manufactura-articulo-search-wrapper .articulo-option:hover,
+.manufactura-articulo-search-wrapper .articulo-option.active {
+  background: #e9f2ff;
+}
+
+/* ── Grid de detalles ── */
+.manufactura-detail-grid {
+  max-height: 320px;
+  overflow-y: auto;
+  margin-top: 0.4rem;
+  border-top: 1px solid #e8ecef;
+}
+
+.manufactura-detail-grid--fixed {
+  overflow-x: auto;
+  overflow-y: auto;
+}
+
+.manufactura-detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+}
+
+.manufactura-detail-table--wide {
+  width: max-content;
+  min-width: 1600px;
+}
+
+.manufactura-detail-table thead {
+  background: #f5f7fa;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.manufactura-detail-table th,
+.manufactura-detail-table td {
+  border-bottom: 1px solid #ededed;
+  padding: 0.28rem 0.4rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.manufactura-detail-table th {
+  font-weight: 600;
+  color: #37474f;
+  font-size: 0.7rem;
+}
+
+.manufactura-detail-table td {
+  color: #455a64;
+}
+
+.manufactura-detail-table .btn-icon-delete {
+  border: 1px solid #d0d0d0;
+  background: #fff;
+  border-radius: 4px;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.7rem;
+}
+
+.manufactura-detail-table .btn-icon-delete:hover {
+  background: #ffebee;
+  border-color: #ef9a9a;
+}
+
+@media (max-width: 900px) {
+  .manufactura-layout {
+    flex-direction: column;
+  }
+
+  .manufactura-layout > aside {
+    width: 100%;
+    min-width: 0;
+    position: static;
+  }
+
+  .manufactura-grid {
+    grid-template-columns: repeat(5, minmax(70px, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .manufactura-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .manufactura-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .manufactura-checkbox-row {
+    grid-column: span 1;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Modal de Tareas
+   ═══════════════════════════════════════════════════════════ */
+.manufactura-tareas-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.manufactura-tareas-modal-panel {
+  background-color: white;
+  border: 2px solid var(--alm-dark);
+  border-radius: 8px;
+  padding: 1rem;
+  max-width: 500px;
+  width: 90%;
+  max-height: 70vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.manufactura-tareas-modal-header {
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--alm-light);
+  margin-bottom: 0.75rem;
+  color: var(--alm-dark);
+}
+
+.manufactura-tareas-modal-ayuda {
+  font-size: 0.85rem;
+  color: #666;
+  margin-bottom: 0.75rem;
+  font-style: italic;
+}
+
+.manufactura-tareas-modal-empty {
+  text-align: center;
+  color: #999;
+  padding: 2rem 1rem;
+  font-size: 0.9rem;
+}
+
+.manufactura-tareas-modal-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.manufactura-tareas-modal-items li {
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+  background-color: #f5f5f5;
+  border-left: 3px solid var(--alm-light);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.9rem;
+}
+
+.manufactura-tareas-modal-items li:hover {
+  background-color: #efefef;
+  border-left-color: var(--alm-base);
+}
+
+.manufactura-tareas-modal-items li.active {
+  background-color: var(--alm-badge-bg);
+  border-left-color: var(--alm-dark);
+  font-weight: 500;
+}
+
+.manufactura-tarea-codigo {
+  font-weight: 600;
+  color: var(--alm-base);
+  margin-right: 0.5rem;
+}
+
+.manufactura-tareas-modal-error {
+  color: #d32f2f;
+  font-size: 0.85rem;
+  padding: 0.75rem;
+  margin-top: 0.75rem;
+  background-color: #ffebee;
+  border-left: 3px solid #d32f2f;
+  border-radius: 4px;
+}

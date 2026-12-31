@@ -1,0 +1,222 @@
+.pagar-compra-modal-panel {
+  width: min(860px, 100%);
+  padding: 0.7rem 0.8rem;
+}
+
+.pagar-compra-consecutivo {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #555;
+  margin-left: 12px;
+}
+
+.pagar-compra-info {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border: 1px solid #d6d6d6;
+  border-radius: 6px;
+  background: #fff8e1;
+}
+
+.pagar-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pagar-info-label {
+  font-size: 0.72rem;
+  color: #666;
+  font-weight: 500;
+}
+
+.pagar-info-value {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #263238;
+}
+
+.pagar-info-total {
+  color: #1565c0;
+}
+
+.pagar-info-saldo {
+  color: #bf360c;
+}
+
+.pagar-info-saldo.saldo-cero {
+  color: #2e7d32;
+}
+
+.pagar-compra-grid-wrap {
+  max-height: 220px;
+  overflow: auto;
+  margin-bottom: 12px;
+}
+
+.pagar-compra-grid-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.pagar-compra-grid-table th,
+.pagar-compra-grid-table td {
+  border: 1px solid #d0d0d0;
+  padding: 5px 7px;
+  white-space: nowrap;
+}
+
+.pagar-compra-grid-table thead th {
+  background: #f7f7f7;
+  font-weight: 600;
+}
+
+.pagar-compra-grid-table th:nth-child(1),
+.pagar-compra-grid-table td:nth-child(1) {
+  width: 40px;
+  text-align: center;
+}
+
+.pagar-compra-grid-table th:nth-child(4),
+.pagar-compra-grid-table td:nth-child(4) {
+  text-align: right;
+}
+
+.pagar-grid-empty {
+  text-align: center;
+  color: #666;
+  padding: 10px;
+}
+
+.pagar-btn-delete {
+  width: 24px;
+  height: 24px;
+  font-size: 0.78rem;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.pagar-btn-delete:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pagar-compra-input-row {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr 1fr;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 10px;
+}
+
+.pagar-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pagar-field label {
+  font-size: 0.75rem;
+  color: #444;
+  font-weight: 500;
+}
+
+.pagar-field input,
+.pagar-field select {
+  width: 100%;
+  border: 1px solid #cfcfcf;
+  border-radius: 4px;
+  padding: 6px 8px;
+  min-height: 34px;
+  box-sizing: border-box;
+  font-size: 0.82rem;
+}
+
+.pagar-field select {
+  background: #fff;
+}
+
+.pagar-toggle-group {
+  display: flex;
+  gap: 0;
+  border: 1px solid #cfcfcf;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.pagar-toggle-btn {
+  border: none;
+  background: #f5f5f5;
+  color: #555;
+  font-size: 0.74rem;
+  padding: 6px 10px;
+  cursor: pointer;
+  min-height: 34px;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.pagar-toggle-btn:first-child {
+  border-right: 1px solid #cfcfcf;
+}
+
+.pagar-toggle-btn.active {
+  background: #667eea;
+  color: #fff;
+  font-weight: 600;
+}
+
+.pagar-toggle-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.pagar-compra-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.pagar-compra-actions .btn {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.82rem;
+  min-height: 34px;
+  border: none;
+  border-radius: 4px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.pagar-compra-actions .btn-outline {
+  background: #fff;
+  border: 1px solid #bdbdbd;
+  color: #333;
+}
+
+.pagar-compra-actions .btn-primary {
+  background: #667eea;
+  color: #fff;
+}
+
+.pagar-compra-actions .btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .pagar-compra-info {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pagar-compra-input-row {
+    grid-template-columns: 1fr;
+  }
+}

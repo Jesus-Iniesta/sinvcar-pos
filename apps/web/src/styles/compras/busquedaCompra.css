@@ -1,0 +1,229 @@
+/* ══════════════════════════════════════════════════════════════
+   BusquedaCompraModal – estilos
+   ══════════════════════════════════════════════════════════════ */
+
+.busqueda-compra-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+}
+
+.busqueda-compra-modal {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.22);
+  width: 94%;
+  max-width: 780px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Header ─────────────────────────────────────────────────── */
+.busqueda-compra-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid #e1e6eb;
+  background: #f5f7fa;
+}
+
+.busqueda-compra-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #263238;
+}
+
+/* ── Body ───────────────────────────────────────────────────── */
+.busqueda-compra-body {
+  padding: 0.8rem 1rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* ── Fieldsets ──────────────────────────────────────────────── */
+.busqueda-fieldset {
+  border: 1px solid #dce1e6;
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.7rem;
+}
+
+.busqueda-fieldset legend {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #37474f;
+  padding: 0 0.3rem;
+}
+
+/* ── Radio group ────────────────────────────────────────────── */
+.busqueda-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.busqueda-radio-group label,
+.busqueda-check-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: #455a64;
+  cursor: pointer;
+}
+
+.busqueda-radio-group input[type="radio"],
+.busqueda-check-label input[type="checkbox"] {
+  accent-color: #1976d2;
+}
+
+.busqueda-radio-group--horizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.2rem;
+}
+
+/* ── Fechas ─────────────────────────────────────────────────── */
+.busqueda-fechas {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.busqueda-fechas label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.83rem;
+  color: #455a64;
+}
+
+.busqueda-fechas input[type="date"] {
+  padding: 0.28rem 0.4rem;
+  border: 1px solid #b0bec5;
+  border-radius: 6px;
+  font-size: 0.82rem;
+}
+
+/* ── Dropdown búsqueda ──────────────────────────────────────── */
+.busqueda-search-wrapper {
+  position: relative;
+  margin-top: 0.4rem;
+}
+
+.busqueda-search-wrapper input[type="text"] {
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #b0bec5;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  box-sizing: border-box;
+}
+
+.busqueda-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid #cfd8dc;
+  border-radius: 0 0 8px 8px;
+  max-height: 180px;
+  overflow-y: auto;
+  z-index: 20;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.busqueda-dropdown button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.38rem 0.55rem;
+  border: 0;
+  background: transparent;
+  font-size: 0.82rem;
+  color: #37474f;
+  cursor: pointer;
+}
+
+.busqueda-dropdown button:hover,
+.busqueda-dropdown button.active {
+  background: #e3f2fd;
+}
+
+.busqueda-dropdown-empty {
+  padding: 0.5rem;
+  font-size: 0.8rem;
+  color: #90a4ae;
+  text-align: center;
+}
+
+/* ── Fila doble proveedor + artículo ────────────────────────── */
+.busqueda-row-doble {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+  margin-bottom: 0.7rem;
+}
+
+.busqueda-row-doble .busqueda-fieldset {
+  margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .busqueda-row-doble {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Almacenes grid ─────────────────────────────────────────── */
+.busqueda-almacenes-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.2rem;
+}
+
+/* ── Select campo ───────────────────────────────────────────── */
+.busqueda-select {
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.32rem 0.5rem;
+  border: 1px solid #b0bec5;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  color: #37474f;
+  background: #fff;
+}
+
+.busqueda-select:focus {
+  outline: none;
+  border-color: #1976d2;
+  box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.15);
+}
+
+/* ── Mensaje ────────────────────────────────────────────────── */
+.busqueda-compra-mensaje {
+  margin: 0;
+  padding: 0.55rem 1rem;
+  font-size: 0.84rem;
+  color: #c62828;
+  background: #ffebee;
+  border-top: 1px solid #ef9a9a;
+}
+
+/* ── Actions ────────────────────────────────────────────────── */
+.busqueda-compra-actions {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  border-top: 1px solid #e1e6eb;
+  justify-content: flex-end;
+}

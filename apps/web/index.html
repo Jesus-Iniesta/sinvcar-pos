@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>frontend</title>
+    <style>
+      /* Ocultar pagina manufactura hasta que su CSS cargue - evita flash */
+      .manufactura-page { visibility: hidden; }
+      /* Layout base para evitar reflow */
+      .manufactura-layout { display: flex; gap: 0.5rem; align-items: flex-start; }
+      .manufactura-layout > aside { width: 200px; min-width: 200px; }
+      .manufactura-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

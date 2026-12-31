@@ -1,0 +1,617 @@
+.estadistica-page {
+  min-height: 100vh;
+  padding: 1rem;
+  font-size: 0.88rem;
+  background: linear-gradient(120deg, #f4f5f7 0%, #dfe5ec 100%);
+}
+
+.estadistica-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 0.6rem 1.1rem;
+  margin-bottom: 0.8rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.estadistica-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.estadistica-header-center {
+  display: flex;
+  justify-content: center;
+}
+
+.estadistica-header h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: #263238;
+}
+
+.estadistica-title-block {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.estadistica-estado-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 112px;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border: 1px solid transparent;
+}
+
+.estadistica-estado-badge.estado-proceso {
+  color: #8d4f00;
+  background: #fff3cd;
+  border-color: #f3cf7a;
+}
+
+.estadistica-estado-badge.estado-cerrada {
+  color: #0f5132;
+  background: #d1e7dd;
+  border-color: #9fd6bf;
+}
+
+.estadistica-almacen-display {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  background: #f5f5f5;
+  border-radius: 6px;
+  border-left: 3px solid #7b1fa2;
+}
+
+.almacen-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #555;
+}
+
+.almacen-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #7b1fa2;
+}
+
+.estadistica-actions {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+/* ── Botones ─────────────────────────────── */
+.btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 0.42rem 0.68rem;
+  cursor: pointer;
+  background: #607d8b;
+  color: #fff;
+  font-size: 0.78rem;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary    { background: #7b1fa2; }
+.btn-primary:hover:not(:disabled)    { background: #6a1b9a; }
+.btn-secondary  { background: #607d8b; }
+.btn-secondary:hover:not(:disabled)  { background: #455a64; }
+.btn-success    { background: #2e7d32; }
+.btn-success:hover:not(:disabled)    { background: #1b5e20; }
+.btn-danger     { background: #c62828; }
+.btn-danger:hover:not(:disabled)     { background: #b71c1c; }
+.btn-warning    { background: #f57f17; }
+.btn-warning:hover:not(:disabled)    { background: #e65100; }
+.btn-info       { background: #0277bd; }
+.btn-info:hover:not(:disabled)       { background: #01579b; }
+
+/* ── Layout principal ─────────────────────── */
+.estadistica-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.estadistica-layout > * {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .estadistica-layout { grid-template-columns: 1fr; }
+}
+
+/* ── Panel izquierdo ─────────────────────── */
+.estadistica-lista-panel {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  max-height: 75vh;
+  overflow-y: auto;
+}
+
+.estadistica-lista-panel h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  color: #333;
+  border-bottom: 2px solid #7b1fa2;
+  padding-bottom: 0.4rem;
+}
+
+.estadistica-search-box {
+  margin-bottom: 0.75rem;
+}
+
+.estadistica-search-box input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  box-sizing: border-box;
+}
+
+.estadistica-card {
+  padding: 0.65rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.estadistica-card:hover {
+  border-color: #7b1fa2;
+  background: #faf5ff;
+}
+
+.estadistica-card.active {
+  border-color: #7b1fa2;
+  background: #f3e5f5;
+}
+
+.estadistica-card-consecu {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #7b1fa2;
+}
+
+.estadistica-card-tipo {
+  font-size: 0.78rem;
+  color: #555;
+  margin-top: 0.15rem;
+}
+
+.estadistica-card-fechas {
+  font-size: 0.75rem;
+  color: #888;
+  margin-top: 0.1rem;
+  white-space: nowrap;
+}
+
+.estadistica-card-totales {
+  font-size: 0.78rem;
+  color: #333;
+  margin-top: 0.25rem;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.badge-estado-proceso {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: #fff3cd;
+  color: #8d4f00;
+  border: 1px solid #f3cf7a;
+}
+
+.badge-estado-cerrado {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: #d1e7dd;
+  color: #0f5132;
+  border: 1px solid #9fd6bf;
+}
+
+/* ── Panel derecho (detalle) ─────────────── */
+.estadistica-detalle-panel {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  min-width: 0;
+}
+
+.estadistica-modo-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #7b1fa2;
+  text-transform: uppercase;
+  margin-bottom: 0;
+}
+
+/* ── Formulario ─────────────────────────── */
+.estadistica-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.estadistica-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.form-group label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #555;
+  text-transform: uppercase;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 0.88rem;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #7b1fa2;
+  box-shadow: 0 0 0 2px rgba(123,31,162,0.12);
+}
+
+.form-group input[readonly] {
+  background: #f9f9f9;
+  color: #666;
+}
+
+/* ── Sección de totales ─────────────────── */
+.estadistica-totales-section {
+  background: #faf5ff;
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #e1bee7;
+}
+
+.estadistica-totales-section h4 {
+  margin: 0 0 0.4rem;
+  font-size: 0.76rem;
+  color: #7b1fa2;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.estadistica-totales-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(92px, 1fr));
+  gap: 0.25rem;
+}
+
+.estadistica-condicion-block {
+  margin-top: 0.45rem;
+}
+
+.estadistica-condicion-block textarea {
+  min-height: 4.2rem;
+  resize: vertical;
+}
+
+.total-item {
+  background: #fff;
+  border-radius: 7px;
+  padding: 0.22rem 0.35rem;
+  border: 1px solid #e0e0e0;
+}
+
+.total-item-label {
+  font-size: 0.56rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  line-height: 1.05;
+}
+
+.total-item-value {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #333;
+  line-height: 1.1;
+}
+
+@media (max-width: 1350px) {
+  .estadistica-totales-grid {
+    grid-template-columns: repeat(4, minmax(95px, 1fr));
+  }
+}
+
+/* ── Tabla de detalles ─────────────────── */
+.estadistica-detalles-section {
+  margin-top: 0.4rem;
+  min-width: 0;
+}
+
+.estadistica-detalles-section h4 {
+  font-size: 0.9rem;
+  color: #333;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid #e0e0e0;
+  padding-bottom: 0.3rem;
+}
+
+.estadistica-table-wrapper {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: scroll;
+  overflow-y: scroll;
+  max-height: 23rem;
+  scrollbar-gutter: stable both-edges;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+}
+
+.estadistica-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.estadistica-table th {
+  background: #7b1fa2;
+  color: #fff;
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.estadistica-table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid #f0f0f0;
+  white-space: nowrap;
+}
+
+.estadistica-table tr:hover td {
+  background: #faf5ff;
+}
+
+/* ── Columnas Sticky (primeras 4) ────── */
+.estadistica-table th.sticky-col,
+.estadistica-table td.sticky-col {
+  position: sticky;
+  z-index: 10;
+  background-color: inherit;
+}
+
+.estadistica-table th.sticky-col {
+  background-color: #7b1fa2;
+  z-index: 11;
+}
+
+.estadistica-table td.sticky-col {
+  background-color: #fff;
+}
+
+.estadistica-table tr:hover td.sticky-col {
+  background-color: #faf5ff;
+}
+
+.estadistica-table th.sticky-col-0,
+.estadistica-table td.sticky-col-0 {
+  left: 0;
+  width: 120px;
+}
+
+.estadistica-table th.sticky-col-1,
+.estadistica-table td.sticky-col-1 {
+  left: 120px;
+  width: 100px;
+}
+
+.estadistica-table th.sticky-col-2,
+.estadistica-table td.sticky-col-2 {
+  left: 220px;
+  width: 100px;
+}
+
+.estadistica-table th.sticky-col-3,
+.estadistica-table td.sticky-col-3 {
+  left: 320px;
+  width: 100px;
+}
+
+.estadistica-table td.calculated {
+  font-weight: bold;
+}
+
+.estadistica-row-utilidad td {
+  font-weight: 700;
+}
+
+.no-data {
+  text-align: center;
+  color: #aaa;
+  padding: 1.5rem;
+  font-style: italic;
+}
+
+/* ── Mensajes ─────────────────────────── */
+.estadistica-mensaje-error {
+  color: #c62828;
+  background: #fdecea;
+  border: 1px solid #ef9a9a;
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+}
+
+.estadistica-mensaje-ok {
+  color: #2e7d32;
+  background: #e8f5e9;
+  border: 1px solid #a5d6a7;
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+}
+
+.estadistica-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1000;
+}
+
+.estadistica-modal {
+  width: min(720px, 100%);
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.estadistica-modal-condicion {
+  border: 1px solid #e1bee7;
+}
+
+.estadistica-modal-header {
+  padding: 1rem 1.2rem 0.8rem;
+  border-bottom: 1px solid #f0e1f5;
+  background: linear-gradient(135deg, #faf5ff 0%, #f3e5f5 100%);
+}
+
+.estadistica-modal-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: #6a1b9a;
+}
+
+.estadistica-modal-header p {
+  margin: 0.25rem 0 0;
+  color: #6b7280;
+  font-size: 0.82rem;
+}
+
+.estadistica-modal-body {
+  padding: 1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.estadistica-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.estadistica-modal-span-2 {
+  grid-column: span 2;
+}
+
+.estadistica-condicion-seccion {
+  border: 1px solid #ead7ef;
+  border-radius: 10px;
+  padding: 0.9rem;
+  background: #fcf8ff;
+}
+
+.estadistica-condicion-seccion h4 {
+  margin: 0 0 0.7rem;
+  font-size: 0.8rem;
+  color: #7b1fa2;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.estadistica-check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.6rem;
+}
+
+.estadistica-check-grid-compacto {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.estadistica-check-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #e2d2ea;
+  border-radius: 8px;
+  background: #fff;
+  color: #3f3f46;
+}
+
+.estadistica-check-item input {
+  margin: 0;
+}
+
+.estadistica-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding: 0 1.2rem 1.1rem;
+}
+
+@media (max-width: 700px) {
+  .estadistica-modal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .estadistica-modal-span-2 {
+    grid-column: span 1;
+  }
+
+  .estadistica-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .estadistica-modal-actions .btn {
+    width: 100%;
+  }
+}

@@ -1,0 +1,419 @@
+/* Página de Divisas - Master/Detail */
+.divisas-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  padding: 1rem;
+}
+
+.divisas-page .page-header {
+  background: white;
+  border-radius: 12px;
+  padding: 1rem 1.5rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.divisas-page .header-content h1 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.divisas-page .header-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.divisas-page .page-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* ==== Master Section ==== */
+.divisas-master {
+  background: white;
+  border-radius: 12px;
+  padding: 1rem 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.divisas-master h2 {
+  margin: 0 0 0.75rem 0;
+  color: #2c3e50;
+  font-size: 1.15rem;
+  border-bottom: 2px solid #3498db;
+  padding-bottom: 0.5rem;
+}
+
+.divisas-master-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.divisas-master-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.divisas-master-form .form-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #555;
+  text-transform: uppercase;
+}
+
+.divisas-master-form .form-group input,
+.divisas-master-form .form-group select,
+.divisas-master-form .form-group textarea {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  transition: border-color 0.2s;
+}
+
+.divisas-master-form .form-group input:focus,
+.divisas-master-form .form-group select:focus,
+.divisas-master-form .form-group textarea:focus {
+  border-color: #3498db;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+}
+
+.divisas-master-form .form-group input:disabled,
+.divisas-master-form .form-group select:disabled,
+.divisas-master-form .form-group textarea:disabled {
+  background: #f0f0f0;
+  cursor: not-allowed;
+}
+
+.divisas-master-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* Estado badge */
+.estado-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.estado-badge.activa {
+  background: #d4edda;
+  color: #155724;
+}
+
+.estado-badge.inactiva {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+/* ==== Lista de Divisas ==== */
+.divisas-lista {
+  margin-top: 0.75rem;
+}
+
+.divisas-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.divisas-tabla th {
+  background: #f8f9fa;
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+  font-weight: 600;
+  color: #555;
+  border-bottom: 2px solid #dee2e6;
+  white-space: nowrap;
+}
+
+.divisas-tabla td {
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid #eee;
+}
+
+.divisas-tabla tr {
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.divisas-tabla tr:hover {
+  background: #e8f4fd;
+}
+
+.divisas-tabla tr.selected {
+  background: #d1ecf1;
+  font-weight: 600;
+}
+
+/* ==== Detail Section ==== */
+.divisas-detalle {
+  background: white;
+  border-radius: 12px;
+  padding: 1rem 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.divisas-detalle h2 {
+  margin: 0 0 0.75rem 0;
+  color: #2c3e50;
+  font-size: 1.15rem;
+  border-bottom: 2px solid #e67e22;
+  padding-bottom: 0.5rem;
+}
+
+.detalle-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.detalle-info span {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.detalle-info strong {
+  color: #2c3e50;
+}
+
+.detalle-buscar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.detalle-buscar input {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  min-width: 200px;
+}
+
+.detalle-buscar input:focus {
+  border-color: #e67e22;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.15);
+}
+
+.detalle-count {
+  font-size: 0.8rem;
+  color: #888;
+  margin-left: auto;
+}
+
+/* Tabla de detalle precios */
+.precios-tabla-container {
+  max-height: 450px;
+  overflow-y: auto;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+}
+
+.precios-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.precios-tabla thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.precios-tabla th {
+  background: #f8f9fa;
+  padding: 0.5rem 0.6rem;
+  text-align: right;
+  font-weight: 600;
+  color: #555;
+  border-bottom: 2px solid #dee2e6;
+  white-space: nowrap;
+}
+
+.precios-tabla th:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: #f8f9fa;
+  z-index: 2;
+}
+
+.precios-tabla td {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid #f0f0f0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.precios-tabla td:first-child {
+  text-align: left;
+  font-weight: 500;
+  color: #2c3e50;
+  position: sticky;
+  left: 0;
+  background: white;
+}
+
+.precios-tabla tr:hover td {
+  background: #fff8f0;
+}
+
+.precios-tabla tr:hover td:first-child {
+  background: #fff8f0;
+}
+
+.precios-tabla tr.selected-precio td {
+  background: #ffecd2;
+}
+
+.precios-tabla tr.selected-precio td:first-child {
+  background: #ffecd2;
+}
+
+/* ==== Botones ==== */
+.divisas-page .btn {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.divisas-page .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.divisas-page .btn-alta {
+  background: #27ae60;
+  color: white;
+}
+
+.divisas-page .btn-alta:hover:not(:disabled) {
+  background: #219a52;
+}
+
+.divisas-page .btn-editar {
+  background: #f39c12;
+  color: white;
+}
+
+.divisas-page .btn-editar:hover:not(:disabled) {
+  background: #e08e0b;
+}
+
+.divisas-page .btn-guardar {
+  background: #2980b9;
+  color: white;
+}
+
+.divisas-page .btn-guardar:hover:not(:disabled) {
+  background: #2471a3;
+}
+
+.divisas-page .btn-cancelar {
+  background: #95a5a6;
+  color: white;
+}
+
+.divisas-page .btn-cancelar:hover:not(:disabled) {
+  background: #7f8c8d;
+}
+
+.divisas-page .btn-eliminar {
+  background: #e74c3c;
+  color: white;
+}
+
+.divisas-page .btn-eliminar:hover:not(:disabled) {
+  background: #c0392b;
+}
+
+.divisas-page .btn-limpiar {
+  background: #8e44ad;
+  color: white;
+}
+
+.divisas-page .btn-limpiar:hover:not(:disabled) {
+  background: #7d3c98;
+}
+
+.divisas-page .btn-back-header {
+  background: #34495e;
+  color: white;
+}
+
+.divisas-page .btn-back-header:hover:not(:disabled) {
+  background: #2c3e50;
+}
+
+/* Loading & Errors */
+.divisas-loading {
+  text-align: center;
+  padding: 2rem;
+  color: #888;
+  font-size: 0.9rem;
+}
+
+.divisas-error {
+  background: #f8d7da;
+  color: #721c24;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.divisas-empty {
+  text-align: center;
+  padding: 2rem;
+  color: #aaa;
+  font-size: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .divisas-master-form {
+    grid-template-columns: 1fr;
+  }
+
+  .precios-tabla-container {
+    max-height: 300px;
+  }
+
+  .divisas-page .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
