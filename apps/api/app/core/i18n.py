@@ -48,6 +48,7 @@ ES: dict[str, str] = {
         "Usted no tiene permiso para realizar esta acción."
     ),
     "Not found.": "No encontrado.",
+    "Invalid page.": "Página inválida.",
     'Method "{method}" not allowed.': 'Método "{method}" no permitido.',
     "This field is required.": "Este campo es requerido.",
     "This field may not be blank.": "Este campo no puede estar en blanco.",

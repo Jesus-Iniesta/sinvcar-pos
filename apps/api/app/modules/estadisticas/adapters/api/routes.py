@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session
-from app.core.errors import not_found
+from app.core.errors import not_found, not_found_modelo
 from app.modules.estadisticas.adapters.api.schemas import (
     DetalleEstadisticaOut,
     EstadisticaListOut,
@@ -14,7 +14,7 @@ from app.modules.estadisticas.adapters.api.schemas import (
 )
 from app.modules.estadisticas.application import queries
 from app.modules.usuarios.adapters.api.deps import current_user
-from app.shared.pagination import PageNumberPagination
+from app.shared.pagination import PageNumberPagination, normalizar_paginacion
 
 router = APIRouter(
     tags=["estadisticas"],
@@ -45,6 +45,7 @@ def _paginar(
     page: int,
     page_size: int,
 ) -> dict[str, Any]:
+    page, page_size = normalizar_paginacion(page, page_size)
     paginacion = PageNumberPagination(page=page, page_size=page_size)
     return paginacion.get_paginated_response(
         total=total,
@@ -70,10 +71,11 @@ async def listar_detalles_estadistica(
     eaarticul: str | None = Query(None),
     eadescri: str | None = Query(None),
     ordering: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
     """EsdVeearViewSet.list con filtros y orden."""
+    page, page_size = normalizar_paginacion(page, page_size)
     total = await queries.contar_detalles_estadistica(
         session,
         eaconsest=eaconsest,
@@ -136,10 +138,11 @@ async def listar_estadisticas(
     evtipoest: str | None = Query(None),
     search: str | None = Query(None),
     ordering: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
     """EstEstveViewSet.list con filtros, búsqueda y orden."""
+    page, page_size = normalizar_paginacion(page, page_size)
     estado = _bool_null(evestado)
     total = await queries.contar_estadisticas(
         session,
@@ -174,5 +177,5 @@ async def obtener_estadistica(evconsecu: str, session: SessionDep) -> Estadistic
     """EstEstveViewSet.retrieve."""
     row = await queries.obtener_estadistica(session, evconsecu)
     if row is None:
-        raise not_found()
+        raise not_found_modelo("EstEstve")
     return EstadisticaOut.desde(row)

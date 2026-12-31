@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session
-from app.core.errors import ApiError, authentication_failed, detail
+from app.core.errors import ApiError, authentication_failed, detail, not_found_modelo
 from app.core.security import TokenError
 from app.modules.usuarios.adapters.api.deps import (
     CurrentUser,
@@ -16,6 +16,7 @@ from app.modules.usuarios.adapters.api.deps import (
     get_usuarios_queries,
 )
 from app.modules.usuarios.adapters.api.schemas import (
+    NivelOut,
     PerfilOut,
     PermisoTareaOut,
     TareaOut,
@@ -25,7 +26,6 @@ from app.modules.usuarios.adapters.api.schemas import (
     TokenRefreshOut,
     TokenVerifyIn,
     UsuarioOut,
-    UsuarioPerfilData,
 )
 from app.modules.usuarios.adapters.db.models import (
     AuthUser,
@@ -45,7 +45,7 @@ from app.modules.usuarios.application.errors import (
 from app.modules.usuarios.domain.entities import CUSCLAVE_PLANTILLA
 from app.shared.drf import leer_cuerpo, validar_char_fields
 from app.shared.formatos import fecha_hora_drf
-from app.shared.pagination import PageNumberPagination
+from app.shared.pagination import PageNumberPagination, normalizar_paginacion
 
 auth_router = APIRouter(prefix="/auth", tags=["auth"])
 usuarios_router = APIRouter(prefix="/usuarios", tags=["usuarios"])
@@ -141,6 +141,52 @@ async def verificar_token(request: Request, auth: Auth) -> dict[str, Any]:
             status.HTTP_400_BAD_REQUEST, {"non_field_errors": ["Token is blacklisted"]}
         ) from exc
     return {}
+
+
+# ============================================================================
+# niveles-usuario
+# ============================================================================
+
+
+@niveles_router.get(
+    "/",
+    response_model=dict[str, Any],
+    responses=_ERRORES_GET,
+)
+async def listar_niveles_paginado(
+    request: Request,
+    session: Session,
+    usuario: CurrentUser,
+    search: str | None = Query(None),
+    page: int = Query(1),
+    page_size: int = Query(20),
+) -> dict[str, Any]:
+    """NivelUsuarioViewSet.list con paginación y búsqueda."""
+    page, page_size = normalizar_paginacion(page, page_size)
+    total = await queries.contar_niveles(session, search=search)
+    rows = await queries.listar_niveles(session, search=search, page=page, page_size=page_size)
+    paginacion = PageNumberPagination(page=page, page_size=page_size)
+    return paginacion.get_paginated_response(
+        total=total,
+        results=cast(list[object], [NivelOut.desde(r) for r in rows]),
+        base_url=str(request.url),
+        extra_params={"search": search},
+    )
+
+
+@niveles_router.get(
+    "/{cnuclave}",
+    response_model=NivelOut,
+    responses=_ERRORES_GET,
+)
+async def obtener_nivel(
+    cnuclave: str, session: Session, usuario: CurrentUser
+) -> NivelOut | JSONResponse:
+    """NivelUsuarioViewSet.retrieve."""
+    row = await queries.obtener_nivel(session, cnuclave)
+    if row is None:
+        raise not_found_modelo("escnivus")
+    return NivelOut.desde(row)
 
 
 # ============================================================================
@@ -273,10 +319,11 @@ async def listar_usuarios_paginado(
     cunivusu: str | None = Query(None),
     cusactivo: bool | None = Query(None),
     search: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
     """UsuarioViewSet.list con paginación, filtros y búsqueda (DRF-compatible)."""
+    page, page_size = normalizar_paginacion(page, page_size)
     total = await queries.contar_usuarios(
         session, filtro_nivel=cunivusu, filtro_activo=cusactivo, search=search
     )
@@ -334,7 +381,7 @@ async def obtener_usuario(
     result = await session.execute(stmt)
     fila = result.first()
     if fila is None:
-        return _usuario_no_encontrado()
+        raise not_found_modelo("escusuar")
     r = cast(Any, fila)
     return UsuarioOut(
         usuclave=r.Escusuar.cusclave,
@@ -366,10 +413,11 @@ async def listar_tareas_paginado(
     session: Session,
     usuario: CurrentUser,
     search: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
     """TareaViewSet.list con paginación y búsqueda."""
+    page, page_size = normalizar_paginacion(page, page_size)
     total = await queries.contar_tareas(session, search=search)
     rows = await queries.listar_tareas(session, search=search, page=page, page_size=page_size)
     paginacion = PageNumberPagination(page=page, page_size=page_size)
@@ -408,7 +456,7 @@ async def obtener_tarea(
     result = await session.execute(stmt)
     row = result.scalars().first()
     if row is None:
-        return _usuario_no_encontrado()
+        raise not_found_modelo("esctarea")
     return TareaOut(
         tarclave=row.ctaclave,
         tardescr=row.ctadescri,
@@ -437,18 +485,28 @@ async def listar_tareas_permisos_paginado(
     tpconsusu: str | None = Query(None),
     tpconstar: str | None = Query(None),
     tpconsniv: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    codusu: str | None = Query(None),
+    codtare: str | None = Query(None),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
     """TareaPermisoViewSet.list con paginación y filtros."""
+    page, page_size = normalizar_paginacion(page, page_size)
     total = await queries.contar_tareas_permisos(
-        session, filtro_usuario=tpconsusu, filtro_tarea=tpconstar, filtro_nivel=tpconsniv
+        session,
+        filtro_usuario=tpconsusu,
+        filtro_tarea=tpconstar,
+        filtro_nivel=tpconsniv,
+        filtro_usuario_alias=codusu,
+        filtro_tarea_alias=codtare,
     )
     rows = await queries.listar_tareas_permisos(
         session,
         filtro_usuario=tpconsusu,
         filtro_tarea=tpconstar,
         filtro_nivel=tpconsniv,
+        filtro_usuario_alias=codusu,
+        filtro_tarea_alias=codtare,
         page=page,
         page_size=page_size,
     )
@@ -466,11 +524,11 @@ async def listar_tareas_permisos_paginado(
                     tppermis=r[0].tppermiso,
                     tarea_nombre=r[1] or "",
                     usuario_nombre=r[2] or "",
-                    tarinter=getattr(r[0], "ctainterf", None),
-                    ctacomando=getattr(r[0], "ctacomando", None),
-                    ctamodal=getattr(r[0], "ctamodal", False),
-                    ctaedicio=getattr(r[0], "ctaedicio", False),
-                    ctaconsul=getattr(r[0], "ctaconsul", False),
+                    tarinter=r[3],
+                    ctacomando=r[4],
+                    ctamodal=r[5] or False,
+                    ctaedicio=r[6] or False,
+                    ctaconsul=r[7] or False,
                 )
                 for r in rows
             ],
@@ -480,6 +538,8 @@ async def listar_tareas_permisos_paginado(
             "tpconsusu": tpconsusu,
             "tpconstar": tpconstar,
             "tpconsniv": tpconsniv,
+            "codusu": codusu,
+            "codtare": codtare,
         },
     )
 
@@ -511,7 +571,7 @@ async def obtener_tarea_permiso(
     result = await session.execute(stmt)
     fila = result.first()
     if fila is None:
-        return _usuario_no_encontrado()
+        raise not_found_modelo("esdtarpe")
     r, ctadescri, ctainterf, ctacomando, ctamodal, ctaedicio, ctaconsul, cusnombre = cast(
         tuple[Any, str | None, str | None, str | None, bool, bool, bool, str | None], fila
     )
@@ -536,8 +596,14 @@ async def obtener_tarea_permiso(
     response_model=dict[str, Any],
     responses=_ERRORES_GET,
 )
-async def obtener_plantilla(codnive: str, session: Session, usuario: CurrentUser) -> dict[str, Any]:
+async def obtener_plantilla(
+    codnive: str, session: Session, usuario: CurrentUser
+) -> dict[str, Any] | JSONResponse:
     """TareaPermisoViewSet.obtener_plantilla (`url_path='plantilla/{codnive}'`)."""
+    if await queries.obtener_nivel(session, codnive) is None:
+        return JSONResponse(
+            {"error": "Nivel de usuario no encontrado"}, status_code=status.HTTP_404_NOT_FOUND
+        )
     tareas = await queries.obtener_plantilla_query(session, codnive)
     return {"nivel": codnive, "tareas": tareas, "total": len(tareas)}
 
@@ -547,8 +613,12 @@ async def obtener_plantilla(codnive: str, session: Session, usuario: CurrentUser
     response_model=dict[str, Any],
     responses=_ERRORES_GET,
 )
-async def niveles_por_tarea(codtare: str, session: Session, usuario: CurrentUser) -> dict[str, Any]:
+async def niveles_por_tarea(
+    codtare: str, session: Session, usuario: CurrentUser
+) -> dict[str, Any] | JSONResponse:
     """TareaPermisoViewSet.niveles_por_tarea (`url_path='niveles-por-tarea/{codtare}'`)."""
+    if await queries.obtener_tarea(session, codtare) is None:
+        return JSONResponse({"error": "Tarea no encontrada"}, status_code=status.HTTP_404_NOT_FOUND)
     filas = await queries.niveles_por_tarea_query(session, codtare)
     niveles = [{"codnive": f[0], "descripcion": f[1]} for f in filas]
     return {"tarea": codtare, "niveles": niveles, "total": len(niveles)}
@@ -561,8 +631,10 @@ async def niveles_por_tarea(codtare: str, session: Session, usuario: CurrentUser
 )
 async def usuarios_por_tarea(
     codtare: str, session: Session, usuario: CurrentUser
-) -> dict[str, Any]:
+) -> dict[str, Any] | JSONResponse:
     """TareaPermisoViewSet.usuarios_por_tarea (`url_path='usuarios-por-tarea/{codtare}'`)."""
+    if await queries.obtener_tarea(session, codtare) is None:
+        return JSONResponse({"error": "Tarea no encontrada"}, status_code=status.HTTP_404_NOT_FOUND)
     filas = await queries.usuarios_por_tarea_query(session, codtare)
     usuarios = [
         {
@@ -583,37 +655,26 @@ async def usuarios_por_tarea(
 
 @perfiles_router.get(
     "/",
-    response_model=list[PerfilOut],
+    response_model=dict[str, Any],
     responses=_ERRORES_GET,
 )
-async def listar_perfiles(session: Session, usuario: CurrentUser) -> list[PerfilOut]:
-    """PerfilUsuarioViewSet.list."""
-    filas = await queries.listar_perfiles(session)
-    return [
-        PerfilOut(
-            id=p.id,
-            user=p.user,
-            cusclave=p.cusclave,
-            cunivusu=p.cunivusu,
-            custelef=p.custelef,
-            cusactivo=p.cusactivo,
-            cusfecult=fecha_hora_drf(p.cusfecult),
-            usuario_username=username,
-            usuario_email=email,
-            usuario_data=(
-                UsuarioPerfilData(
-                    username=username,
-                    email=email,
-                    first_name=None,
-                    last_name=None,
-                    is_active=False,
-                )
-                if username is not None
-                else None
-            ),
-        )
-        for p, username, email in filas
-    ]
+async def listar_perfiles(
+    request: Request,
+    session: Session,
+    usuario: CurrentUser,
+    page: int = Query(1),
+    page_size: int = Query(20),
+) -> dict[str, Any]:
+    """PerfilUsuarioViewSet.list con paginación."""
+    page, page_size = normalizar_paginacion(page, page_size)
+    total = await queries.contar_perfiles(session)
+    filas = await queries.listar_perfiles(session, page=page, page_size=page_size)
+    paginacion = PageNumberPagination(page=page, page_size=page_size)
+    return paginacion.get_paginated_response(
+        total=total,
+        results=cast(list[object], [PerfilOut.desde(p, u) for p, u in filas]),
+        base_url=str(request.url),
+    )
 
 
 @perfiles_router.get(
@@ -626,34 +687,13 @@ async def obtener_perfil(
 ) -> PerfilOut | JSONResponse:
     """PerfilUsuarioViewSet.retrieve."""
     stmt = (
-        select(PerfilUsuario, AuthUser.username, AuthUser.email)
+        select(PerfilUsuario, AuthUser)
         .outerjoin(AuthUser, AuthUser.id == PerfilUsuario.user)
         .where(PerfilUsuario.id == id)
     )
     result = await session.execute(stmt)
     fila = result.first()
     if fila is None:
-        return _usuario_no_encontrado()
-    p, username, email = cast(tuple[Any, str | None, str | None], fila)
-    return PerfilOut(
-        id=p.id,
-        user=p.user,
-        cusclave=p.cusclave,
-        cunivusu=p.cunivusu,
-        custelef=p.custelef,
-        cusactivo=p.cusactivo,
-        cusfecult=fecha_hora_drf(p.cusfecult),
-        usuario_username=username,
-        usuario_email=email,
-        usuario_data=(
-            UsuarioPerfilData(
-                username=username,
-                email=email,
-                first_name=None,
-                last_name=None,
-                is_active=False,
-            )
-            if username is not None
-            else None
-        ),
-    )
+        raise not_found_modelo("PerfilUsuario")
+    p, u = cast(tuple[Any, Any], fila)
+    return PerfilOut.desde(p, u)

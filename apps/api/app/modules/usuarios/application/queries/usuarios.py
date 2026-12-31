@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.usuarios.adapters.db.models import Escnivus, Escusuar
+from app.shared.filtros import aplicar_busqueda_drf
 
 
 async def listar_usuarios(
@@ -26,10 +27,7 @@ async def listar_usuarios(
         stmt = stmt.where(Escusuar.cunivusu == filtro_nivel)
     if filtro_activo is not None:
         stmt = stmt.where(Escusuar.cusactivo == filtro_activo)
-    if search:
-        stmt = stmt.where(
-            Escusuar.cusnombre.ilike(f"%{search}%") | Escusuar.cususuario.ilike(f"%{search}%")
-        )
+    stmt = aplicar_busqueda_drf(stmt, [Escusuar.cusnombre, Escusuar.cususuario], search)
     stmt = stmt.order_by(Escusuar.cusclave)
     offset = (page - 1) * page_size
     stmt = stmt.offset(offset).limit(page_size)
@@ -50,10 +48,7 @@ async def contar_usuarios(
         stmt = stmt.where(Escusuar.cunivusu == filtro_nivel)
     if filtro_activo is not None:
         stmt = stmt.where(Escusuar.cusactivo == filtro_activo)
-    if search:
-        stmt = stmt.where(
-            Escusuar.cusnombre.ilike(f"%{search}%") | Escusuar.cususuario.ilike(f"%{search}%")
-        )
+    stmt = aplicar_busqueda_drf(stmt, [Escusuar.cusnombre, Escusuar.cususuario], search)
     result = await session.execute(stmt)
     return result.scalar() or 0
 

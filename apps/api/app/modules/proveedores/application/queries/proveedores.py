@@ -7,23 +7,24 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.proveedores.adapters.db.models import Escprove
+from app.shared.filtros import aplicar_busqueda_drf, aplicar_ordenamiento_drf
+
+_BUSQUEDA_PROVEEDORES = [Escprove.cprnombre, Escprove.cprrfc, Escprove.cpremail]
+_ORDEN_PROVEEDORES = {"cprnombre": Escprove.cprnombre, "cprclave": Escprove.cprclave}
 
 
 async def listar_proveedores(
     session: AsyncSession,
     *,
     search: str | None = None,
+    ordering: str | None = None,
     page: int = 1,
     page_size: int = 20,
 ) -> Sequence[Any]:
-    """Devuelve proveedores con búsqueda opcional y paginación."""
-    stmt = select(Escprove).order_by(Escprove.cprnombre)
-    if search:
-        stmt = stmt.where(
-            Escprove.cprnombre.ilike(f"%{search}%")
-            | Escprove.cprrfc.ilike(f"%{search}%")
-            | Escprove.cpremail.ilike(f"%{search}%")
-        )
+    """Devuelve proveedores con búsqueda, orden y paginación opcionales."""
+    stmt = select(Escprove)
+    stmt = aplicar_busqueda_drf(stmt, _BUSQUEDA_PROVEEDORES, search)
+    stmt = aplicar_ordenamiento_drf(stmt, _ORDEN_PROVEEDORES, ordering, ["cprnombre"])
     offset = (page - 1) * page_size
     stmt = stmt.offset(offset).limit(page_size)
     result = await session.execute(stmt)
@@ -31,14 +32,9 @@ async def listar_proveedores(
 
 
 async def contar_proveedores(session: AsyncSession, *, search: str | None = None) -> int:
-    """Devuelve el total de proveedores con búsqueda opcional."""
+    """Devuelve el total de proveedores con el mismo filtro de búsqueda."""
     stmt = select(func.count()).select_from(Escprove)
-    if search:
-        stmt = stmt.where(
-            Escprove.cprnombre.ilike(f"%{search}%")
-            | Escprove.cprrfc.ilike(f"%{search}%")
-            | Escprove.cpremail.ilike(f"%{search}%")
-        )
+    stmt = aplicar_busqueda_drf(stmt, _BUSQUEDA_PROVEEDORES, search)
     result = await session.execute(stmt)
     return result.scalar() or 0
 

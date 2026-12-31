@@ -7,6 +7,24 @@ donde `next` y `previous` son URLs absolutas (o `None`).
 from collections.abc import Mapping, Sequence
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
+from fastapi import status
+
+from app.core.errors import ApiError, detail
+from app.core.i18n import Msg
+
+
+def pagina_invalida() -> ApiError:
+    return ApiError(status.HTTP_404_NOT_FOUND, detail(Msg("Invalid page.")))
+
+
+def normalizar_paginacion(page: int, page_size: int) -> tuple[int, int]:
+    """Valida `page` como DRF y normaliza `page_size` (0 o negativo usa el default)."""
+    if page < 1:
+        raise pagina_invalida()
+    if page_size <= 0:
+        page_size = PageNumberPagination.default_page_size
+    return page, page_size
+
 
 def _construir_url_absoluta(base_url: str, params: Mapping[str, object]) -> str:
     """Construye una URL absoluta añadiendo o reemplazando parámetros de consulta."""
@@ -65,6 +83,8 @@ class PageNumberPagination:
         extra_params = dict(extra_params or {})
         page_size = self.page_size
         total_pages = (total + page_size - 1) // page_size if total > 0 else 0
+        if self.page > 1 and self.page > max(total_pages, 1):
+            raise pagina_invalida()
 
         siguiente_url: str | None = None
         if self.page < total_pages:

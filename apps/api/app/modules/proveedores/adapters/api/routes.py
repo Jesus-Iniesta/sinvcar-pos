@@ -7,11 +7,15 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session
+from app.core.errors import not_found_modelo
 from app.modules.proveedores.adapters.api.schemas import ProveedorListOut, ProveedorOut
 from app.modules.proveedores.application import queries
-from app.shared.pagination import PageNumberPagination
+from app.modules.usuarios.adapters.api.deps import current_user
+from app.shared.pagination import PageNumberPagination, normalizar_paginacion
 
-router = APIRouter(prefix="/proveedores", tags=["proveedores"])
+router = APIRouter(
+    prefix="/proveedores", tags=["proveedores"], dependencies=[Depends(current_user)]
+)
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
@@ -40,12 +44,16 @@ async def listar_proveedores(
     request: Request,
     session: SessionDep,
     search: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    ordering: str | None = Query(None),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
-    """ProveedorViewSet.list con paginación y búsqueda."""
+    """ProveedorViewSet.list con paginación, búsqueda y orden."""
+    page, page_size = normalizar_paginacion(page, page_size)
     total = await queries.contar_proveedores(session, search=search)
-    rows = await queries.listar_proveedores(session, search=search, page=page, page_size=page_size)
+    rows = await queries.listar_proveedores(
+        session, search=search, ordering=ordering, page=page, page_size=page_size
+    )
     paginacion = PageNumberPagination(page=page, page_size=page_size)
     resultados: list[object] = [ProveedorListOut.desde(r) for r in rows]
     return paginacion.get_paginated_response(
@@ -54,19 +62,6 @@ async def listar_proveedores(
         base_url=str(request.url),
         extra_params={"search": search},
     )
-
-
-@router.get(
-    "/{cprclave}",
-    response_model=ProveedorOut,
-    responses=_ERRORES_GET,
-)
-async def obtener_proveedor(cprclave: str, session: SessionDep) -> ProveedorOut | JSONResponse:
-    """ProveedorViewSet.retrieve."""
-    row = await queries.obtener_proveedor(session, cprclave)
-    if row is None:
-        return _proveedor_no_encontrado()
-    return ProveedorOut.desde(row)
 
 
 @router.get(
@@ -85,4 +80,17 @@ async def buscar_proveedor_por_rfc(
     row = await queries.buscar_proveedor_por_rfc(session, rfc)
     if row is None:
         return _proveedor_no_encontrado()
+    return ProveedorOut.desde(row)
+
+
+@router.get(
+    "/{cprclave}",
+    response_model=ProveedorOut,
+    responses=_ERRORES_GET,
+)
+async def obtener_proveedor(cprclave: str, session: SessionDep) -> ProveedorOut | JSONResponse:
+    """ProveedorViewSet.retrieve."""
+    row = await queries.obtener_proveedor(session, cprclave)
+    if row is None:
+        raise not_found_modelo("escprove")
     return ProveedorOut.desde(row)

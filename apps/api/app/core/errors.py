@@ -85,6 +85,14 @@ def not_found() -> ApiError:
     return ApiError(status.HTTP_404_NOT_FOUND, detail(Msg("Not found.")))
 
 
+def not_found_modelo(modelo: str) -> ApiError:
+    """404 de `get_object_or_404` de DRF con el nombre del modelo."""
+    return ApiError(
+        status.HTTP_404_NOT_FOUND,
+        {"detail": f"No {modelo} matches the given query."},
+    )
+
+
 def method_not_allowed(method: str) -> ApiError:
     return ApiError(
         status.HTTP_405_METHOD_NOT_ALLOWED,
@@ -146,6 +154,18 @@ async def manejar_validacion(request: Request, exc: Exception) -> JSONResponse:
     """400 de validación con el formato por campo de DRF (no el 422 de FastAPI)."""
     if not isinstance(exc, RequestValidationError):  # pragma: no cover
         raise exc
+    for detalle in exc.errors():
+        loc = list(detalle.get("loc", ()))
+        if (
+            len(loc) == 2
+            and loc[0] == "query"
+            and loc[1] == "page"
+            and str(detalle.get("type", "")).startswith("int_")
+        ):
+            return JSONResponse(
+                traducir(detail(Msg("Invalid page.")), idioma_de_peticion(request)),
+                status_code=status.HTTP_404_NOT_FOUND,
+            )
     return JSONResponse(
         traducir(_errores_validacion(exc), idioma_de_peticion(request)),
         status_code=status.HTTP_400_BAD_REQUEST,

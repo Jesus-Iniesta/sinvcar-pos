@@ -112,11 +112,11 @@ class NivelOut(BaseModel):
     """NivelUsuarioSerializer (escnivus)."""
 
     nvlclave: str
-    nvldescri: str
+    nvldescr: str
 
     @classmethod
     def desde(cls, n: Any) -> "NivelOut":
-        return cls(nvlclave=n.cnuclave, nvldescri=n.cnudescri)
+        return cls(nvlclave=n.cnuclave, nvldescr=n.cnudescri)
 
 
 class TareaOut(BaseModel):
@@ -146,10 +146,10 @@ class TareaOut(BaseModel):
 class UsuarioPerfilData(BaseModel):
     """Datos anidados del usuario de Django en PerfilUsuarioSerializer."""
 
-    username: str | None
-    email: str | None
-    first_name: str | None
-    last_name: str | None
+    username: str
+    email: str
+    first_name: str
+    last_name: str
     is_active: bool
 
 
@@ -168,7 +168,7 @@ class PerfilOut(BaseModel):
     usuario_data: UsuarioPerfilData | None = None
 
     @classmethod
-    def desde(cls, p: Any, username: str | None, email: str | None) -> "PerfilOut":
+    def desde(cls, p: Any, u: Any | None) -> "PerfilOut":
         return cls(
             id=p.id,
             user=p.user,
@@ -177,17 +177,17 @@ class PerfilOut(BaseModel):
             custelef=p.custelef,
             cusactivo=p.cusactivo,
             cusfecult=fecha_hora_drf(p.cusfecult),
-            usuario_username=username,
-            usuario_email=email,
+            usuario_username=u.username if u is not None else None,
+            usuario_email=u.email if u is not None else None,
             usuario_data=(
                 UsuarioPerfilData(
-                    username=username,
-                    email=email,
-                    first_name=None,
-                    last_name=None,
-                    is_active=False,
+                    username=u.username,
+                    email=u.email,
+                    first_name=u.first_name,
+                    last_name=u.last_name,
+                    is_active=u.is_active,
                 )
-                if username is not None
+                if u is not None
                 else None
             ),
         )

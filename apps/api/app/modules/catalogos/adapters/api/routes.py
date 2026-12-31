@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session
+from app.core.errors import not_found_modelo
 from app.modules.catalogos.adapters.api.schemas import (
     AlmacenTraspasoOut,
     ClienteListOut,
@@ -21,10 +22,11 @@ from app.modules.catalogos.adapters.api.schemas import (
     UsoFacturaOut,
 )
 from app.modules.catalogos.application import queries
+from app.modules.usuarios.adapters.api.deps import current_user
 from app.shared.cache import CacheCatalogosDep
-from app.shared.pagination import PageNumberPagination
+from app.shared.pagination import PageNumberPagination, normalizar_paginacion
 
-router = APIRouter(prefix="/catalogos", tags=["catalogos"])
+router = APIRouter(prefix="/catalogos", tags=["catalogos"], dependencies=[Depends(current_user)])
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
@@ -39,8 +41,10 @@ def _no_encontrado(tipo: str) -> JSONResponse:
 
 
 def _campo_requerido(campo: str) -> JSONResponse:
+    articulo = "una" if campo == "clave" else "un"
     return JSONResponse(
-        {"error": f"Debe proporcionar un {campo}"}, status_code=status.HTTP_400_BAD_REQUEST
+        {"error": f"Debe proporcionar {articulo} {campo}"},
+        status_code=status.HTTP_400_BAD_REQUEST,
     )
 
 
@@ -58,12 +62,16 @@ async def listar_clientes(
     request: Request,
     session: SessionDep,
     search: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    ordering: str | None = Query(None),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
     """ClienteViewSet.list con paginación y búsqueda."""
+    page, page_size = normalizar_paginacion(page, page_size)
     total = await queries.contar_clientes(session, search=search)
-    rows = await queries.listar_clientes(session, search=search, page=page, page_size=page_size)
+    rows = await queries.listar_clientes(
+        session, search=search, ordering=ordering, page=page, page_size=page_size
+    )
     paginacion = PageNumberPagination(page=page, page_size=page_size)
     resultados: list[object] = [ClienteListOut.desde(r) for r in rows]
     return paginacion.get_paginated_response(
@@ -102,7 +110,7 @@ async def obtener_cliente(cclrfc: str, session: SessionDep) -> ClienteOut | JSON
     """ClienteViewSet.retrieve."""
     row = await queries.obtener_cliente(session, cclrfc)
     if row is None:
-        return _no_encontrado("Cliente")
+        raise not_found_modelo("escclien")
     return ClienteOut.desde(row)
 
 
@@ -120,13 +128,15 @@ async def listar_conceptos_gasto(
     request: Request,
     session: SessionDep,
     search: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    ordering: str | None = Query(None),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
     """ConceptoGastoViewSet.list con paginación y búsqueda."""
+    page, page_size = normalizar_paginacion(page, page_size)
     total = await queries.contar_conceptos_gasto(session, search=search)
     rows = await queries.listar_conceptos_gasto(
-        session, search=search, page=page, page_size=page_size
+        session, search=search, ordering=ordering, page=page, page_size=page_size
     )
     paginacion = PageNumberPagination(page=page, page_size=page_size)
     resultados: list[object] = [ConceptoGastoOut.desde(r) for r in rows]
@@ -168,7 +178,7 @@ async def obtener_concepto_gasto(
     """ConceptoGastoViewSet.retrieve."""
     row = await queries.obtener_concepto_gasto(session, ccoclave)
     if row is None:
-        return _no_encontrado("Concepto")
+        raise not_found_modelo("escconce")
     return ConceptoGastoOut.desde(row)
 
 
@@ -186,12 +196,16 @@ async def listar_empleados(
     request: Request,
     session: SessionDep,
     search: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    ordering: str | None = Query(None),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
     """EmpleadoViewSet.list con paginación y búsqueda."""
+    page, page_size = normalizar_paginacion(page, page_size)
     total = await queries.contar_empleados(session, search=search)
-    rows = await queries.listar_empleados(session, search=search, page=page, page_size=page_size)
+    rows = await queries.listar_empleados(
+        session, search=search, ordering=ordering, page=page, page_size=page_size
+    )
     paginacion = PageNumberPagination(page=page, page_size=page_size)
     resultados: list[object] = [EmpleadoOut.desde(r) for r in rows]
     return paginacion.get_paginated_response(
@@ -230,7 +244,7 @@ async def obtener_empleado(emconsecu: str, session: SessionDep) -> EmpleadoOut |
     """EmpleadoViewSet.retrieve."""
     row = await queries.obtener_empleado(session, emconsecu)
     if row is None:
-        return _no_encontrado("Empleado")
+        raise not_found_modelo("escemple")
     return EmpleadoOut.desde(row)
 
 
@@ -250,10 +264,11 @@ async def listar_hacienda(
     cache: CacheCatalogosDep,
     search: str | None = Query(None),
     ordering: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
     """HaciendaViewSet.list con paginación y búsqueda."""
+    page, page_size = normalizar_paginacion(page, page_size)
 
     async def calcular() -> dict[str, Any]:
         total = await queries.contar_hacienda(session, search=search)
@@ -296,7 +311,9 @@ async def buscar_hacienda_por_clave(
 
     resultado = await cache.obtener_o_calcular(cache.clave("catalogos:hacienda", request), calcular)
     if resultado is None:
-        return _no_encontrado("Clave de Hacienda")
+        return JSONResponse(
+            {"error": "Clave de hacienda no encontrada"}, status_code=status.HTTP_404_NOT_FOUND
+        )
     return HaciendaOut.model_validate(resultado)
 
 
@@ -321,7 +338,7 @@ async def obtener_hacienda(
 
     resultado = await cache.obtener_o_calcular(cache.clave("catalogos:hacienda", request), calcular)
     if resultado is None:
-        return _no_encontrado("Clave de Hacienda")
+        raise not_found_modelo("eschacie")
     return HaciendaOut.model_validate(resultado)
 
 
@@ -338,9 +355,10 @@ async def obtener_hacienda(
 async def listar_procesos(
     session: SessionDep,
     search: str | None = Query(None),
+    ordering: str | None = Query(None),
 ) -> list[ProcesoOut]:
     """ProcesoViewSet.list sin paginación."""
-    rows = await queries.listar_procesos(session, search=search)
+    rows = await queries.listar_procesos(session, search=search, ordering=ordering)
     return [ProcesoOut.desde(r) for r in rows]
 
 
@@ -372,7 +390,7 @@ async def obtener_proceso(cprclave: str, session: SessionDep) -> ProcesoOut | JS
     """ProcesoViewSet.retrieve."""
     row = await queries.obtener_proceso(session, cprclave)
     if row is None:
-        return _no_encontrado("Proceso")
+        raise not_found_modelo("escproce")
     return ProcesoOut.desde(row)
 
 
@@ -390,13 +408,15 @@ async def listar_gastos_catalogo(
     request: Request,
     session: SessionDep,
     search: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    ordering: str | None = Query(None),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
-    """GastoViewSet.list con paginación y búsqueda."""
+    """GastoViewSet.list con paginación, búsqueda y orden."""
+    page, page_size = normalizar_paginacion(page, page_size)
     total = await queries.contar_gastos_catalogo(session, search=search)
     rows = await queries.listar_gastos_catalogo(
-        session, search=search, page=page, page_size=page_size
+        session, search=search, ordering=ordering, page=page, page_size=page_size
     )
     paginacion = PageNumberPagination(page=page, page_size=page_size)
     resultados: list[object] = [GastoListOut.desde(r) for r in rows]
@@ -436,7 +456,7 @@ async def obtener_gasto_catalogo(gaconsecu: str, session: SessionDep) -> GastoOu
     """GastoViewSet.retrieve."""
     row = await queries.obtener_gasto_catalogo(session, gaconsecu)
     if row is None:
-        return _no_encontrado("Gasto")
+        raise not_found_modelo("esdgasto")
     return GastoOut.desde(row)
 
 
@@ -454,13 +474,15 @@ async def listar_almacenes_traspaso(
     request: Request,
     session: SessionDep,
     search: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    ordering: str | None = Query(None),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
-    """AlmacenTraspasoViewSet.list con paginación y búsqueda."""
+    """AlmacenTraspasoViewSet.list con paginación, búsqueda y orden."""
+    page, page_size = normalizar_paginacion(page, page_size)
     total = await queries.contar_almacenes_traspaso(session, search=search)
     rows = await queries.listar_almacenes_traspaso(
-        session, search=search, page=page, page_size=page_size
+        session, search=search, ordering=ordering, page=page, page_size=page_size
     )
     paginacion = PageNumberPagination(page=page, page_size=page_size)
     resultados: list[object] = [AlmacenTraspasoOut.desde(r) for r in rows]
@@ -483,7 +505,7 @@ async def obtener_almacen_traspaso(
     """AlmacenTraspasoViewSet.retrieve."""
     row = await queries.obtener_almacen_traspaso(session, catclave)
     if row is None:
-        return _no_encontrado("Almacén")
+        raise not_found_modelo("escalmtr")
     return AlmacenTraspasoOut.desde(row)
 
 
@@ -502,15 +524,17 @@ async def listar_usos_factura(
     session: SessionDep,
     cache: CacheCatalogosDep,
     search: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    ordering: str | None = Query(None),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
-    """UsoFacturaViewSet.list con paginación y búsqueda."""
+    """UsoFacturaViewSet.list con paginación, búsqueda y orden."""
+    page, page_size = normalizar_paginacion(page, page_size)
 
     async def calcular() -> dict[str, Any]:
         total = await queries.contar_usos_factura(session, search=search)
         rows = await queries.listar_usos_factura(
-            session, search=search, page=page, page_size=page_size
+            session, search=search, ordering=ordering, page=page, page_size=page_size
         )
         paginacion = PageNumberPagination(page=page, page_size=page_size)
         resultados = [UsoFacturaOut.desde(r).model_dump(mode="json") for r in rows]
@@ -547,7 +571,7 @@ async def obtener_uso_factura(
         cache.clave("catalogos:usos-factura", request), calcular
     )
     if resultado is None:
-        return _no_encontrado("Uso")
+        raise not_found_modelo("escuso")
     return UsoFacturaOut.model_validate(resultado)
 
 
@@ -566,15 +590,17 @@ async def listar_formas_pago_factura(
     session: SessionDep,
     cache: CacheCatalogosDep,
     search: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    ordering: str | None = Query(None),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
-    """FormaPagoFacturaViewSet.list con paginación y búsqueda."""
+    """FormaPagoFacturaViewSet.list con paginación, búsqueda y orden."""
+    page, page_size = normalizar_paginacion(page, page_size)
 
     async def calcular() -> dict[str, Any]:
         total = await queries.contar_formas_pago_factura(session, search=search)
         rows = await queries.listar_formas_pago_factura(
-            session, search=search, page=page, page_size=page_size
+            session, search=search, ordering=ordering, page=page, page_size=page_size
         )
         paginacion = PageNumberPagination(page=page, page_size=page_size)
         resultados = [FormaPagoFacturaOut.desde(r).model_dump(mode="json") for r in rows]
@@ -613,5 +639,5 @@ async def obtener_forma_pago_factura(
         cache.clave("catalogos:formas-pago-factura", request), calcular
     )
     if resultado is None:
-        return _no_encontrado("Forma de Pago")
+        raise not_found_modelo("escforpa")
     return FormaPagoFacturaOut.model_validate(resultado)

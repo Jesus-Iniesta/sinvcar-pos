@@ -5,10 +5,14 @@ con `from app.modules.usuarios.application import queries`.
 """
 
 from app.modules.usuarios.application.queries.niveles import (
+    contar_niveles,
     listar_niveles,
     obtener_nivel,
 )
-from app.modules.usuarios.application.queries.perfiles import listar_perfiles
+from app.modules.usuarios.application.queries.perfiles import (
+    contar_perfiles,
+    listar_perfiles,
+)
 from app.modules.usuarios.application.queries.tareas import (
     contar_tareas,
     listar_tareas,
@@ -32,6 +36,8 @@ from app.modules.usuarios.application.queries.usuarios import (
 )
 
 __all__ = [
+    "contar_niveles",
+    "contar_perfiles",
     "contar_tareas",
     "contar_tareas_permisos",
     "contar_usuarios",

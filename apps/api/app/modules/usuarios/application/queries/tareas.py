@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.usuarios.adapters.db.models import Esctarea
+from app.shared.filtros import aplicar_busqueda_drf
 
 
 async def listar_tareas(
@@ -18,8 +19,7 @@ async def listar_tareas(
 ) -> Sequence[Any]:
     """Devuelve todas las tareas con búsqueda opcional y paginación."""
     stmt = select(Esctarea)
-    if search:
-        stmt = stmt.where(Esctarea.ctadescri.ilike(f"%{search}%"))
+    stmt = aplicar_busqueda_drf(stmt, [Esctarea.ctadescri], search)
     stmt = stmt.order_by(Esctarea.ctaclave)
     offset = (page - 1) * page_size
     stmt = stmt.offset(offset).limit(page_size)
@@ -30,8 +30,7 @@ async def listar_tareas(
 async def contar_tareas(session: AsyncSession, *, search: str | None = None) -> int:
     """Devuelve el total de tareas con búsqueda opcional."""
     stmt = select(func.count()).select_from(Esctarea)
-    if search:
-        stmt = stmt.where(Esctarea.ctadescri.ilike(f"%{search}%"))
+    stmt = aplicar_busqueda_drf(stmt, [Esctarea.ctadescri], search)
     result = await session.execute(stmt)
     return result.scalar() or 0
 

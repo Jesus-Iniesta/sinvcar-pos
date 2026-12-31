@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session
-from app.core.errors import not_found
+from app.core.errors import not_found, not_found_modelo
 from app.modules.inventario.adapters.api.schemas import (
     ArticuloAlmacenDetailOut,
     ArticuloAlmacenOut,
@@ -29,7 +29,7 @@ from app.modules.inventario.application import queries
 from app.modules.usuarios.adapters.api.deps import current_user
 from app.shared.cache import CacheCatalogosDep
 from app.shared.formatos import fecha_drf
-from app.shared.pagination import PageNumberPagination
+from app.shared.pagination import PageNumberPagination, normalizar_paginacion
 
 router = APIRouter(
     prefix="/inventario",
@@ -66,6 +66,7 @@ def _paginar(
     page: int,
     page_size: int,
 ) -> dict[str, Any]:
+    page, page_size = normalizar_paginacion(page, page_size)
     paginacion = PageNumberPagination(page=page, page_size=page_size)
     return paginacion.get_paginated_response(
         total=total,
@@ -118,7 +119,7 @@ async def obtener_marca(
 
     resultado = await cache.obtener_o_calcular(cache.clave("inventario:marcas", request), calcular)
     if resultado is None:
-        raise not_found()
+        raise not_found_modelo("escmarca")
     return MarcaOut.model_validate(resultado)
 
 
@@ -134,10 +135,11 @@ async def listar_unidades_medida(
     cache: CacheCatalogosDep,
     search: str | None = Query(None),
     ordering: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
     """UnidadMedidaViewSet.list con paginación, búsqueda y orden."""
+    page, page_size = normalizar_paginacion(page, page_size)
 
     async def calcular() -> dict[str, Any]:
         total = await queries.contar_unidades_medida(session, search=search)
@@ -171,7 +173,7 @@ async def obtener_unidad_medida(
         cache.clave("inventario:unidades-medida", request), calcular
     )
     if resultado is None:
-        raise not_found()
+        raise not_found_modelo("escunime")
     return UnidadMedidaOut.model_validate(resultado)
 
 
@@ -187,10 +189,11 @@ async def listar_hacienda(
     cache: CacheCatalogosDep,
     search: str | None = Query(None),
     ordering: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
     """HaciendaViewSet.list de inventario."""
+    page, page_size = normalizar_paginacion(page, page_size)
 
     async def calcular() -> dict[str, Any]:
         total = await queries.contar_hacienda(session, search=search)
@@ -222,7 +225,7 @@ async def obtener_hacienda(
         cache.clave("inventario:hacienda", request), calcular
     )
     if resultado is None:
-        raise not_found()
+        raise not_found_modelo("eschacie")
     return HaciendaOut.model_validate(resultado)
 
 
@@ -238,10 +241,11 @@ async def listar_articulos(
     search: str | None = Query(None),
     carmarca: str | None = Query(None),
     ordering: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
     """ArticuloViewSet.list con paginación, búsqueda, filtro y orden."""
+    page, page_size = normalizar_paginacion(page, page_size)
     total = await queries.contar_articulos(session, search=search, carmarca=carmarca)
     rows = await queries.listar_articulos(
         session,
@@ -335,7 +339,7 @@ async def articulo_almacenes(carclave: str, session: SessionDep) -> list[Articul
     """ArticuloViewSet.almacenes."""
     resultado = await queries.articulo_almacenes(session, carclave)
     if resultado is None:
-        raise not_found()
+        raise not_found_modelo("escartic")
     clave, descripcion, almacenes = resultado
     return [ArticuloAlmacenDetailOut.desde(a, clave, descripcion) for a in almacenes]
 
@@ -345,7 +349,7 @@ async def obtener_articulo(carclave: str, session: SessionDep) -> ArticuloOut:
     """ArticuloViewSet.retrieve."""
     row = await queries.obtener_articulo(session, carclave)
     if row is None:
-        raise not_found()
+        raise not_found_modelo("escartic")
     return ArticuloOut.desde(row)
 
 
@@ -360,10 +364,11 @@ async def listar_articulos_almacen(
     session: SessionDep,
     aaarticul: str | None = Query(None),
     aaalmacen: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
     """ArticuloAlmacenViewSet.list paginado y filtrado."""
+    page, page_size = normalizar_paginacion(page, page_size)
     total = await queries.contar_articulos_almacen(
         session, aaarticul=aaarticul, aaalmacen=aaalmacen
     )
@@ -515,7 +520,7 @@ async def obtener_articulo_almacen(id_: int, session: SessionDep) -> ArticuloAlm
     """ArticuloAlmacenViewSet.retrieve."""
     row = await queries.obtener_articulo_almacen(session, id_)
     if row is None:
-        raise not_found()
+        raise not_found_modelo("esdartal")
     return ArticuloAlmacenOut.desde(row)
 
 
@@ -530,10 +535,11 @@ async def listar_parametros(
     session: SessionDep,
     cache: CacheCatalogosDep,
     ordering: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
     """ParametrosViewSet.list."""
+    page, page_size = normalizar_paginacion(page, page_size)
 
     async def calcular() -> dict[str, Any]:
         total = await queries.contar_parametros(session)
@@ -566,7 +572,7 @@ async def obtener_parametro(
         cache.clave("inventario:parametros", request), calcular
     )
     if resultado is None:
-        raise not_found()
+        raise not_found_modelo("estparam")
     return ParametrosOut.model_validate(resultado)
 
 
@@ -580,10 +586,11 @@ async def listar_escalas_precios(
     request: Request,
     session: SessionDep,
     pealmacen: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
     """PlazosEntregaViewSet.list."""
+    page, page_size = normalizar_paginacion(page, page_size)
     total = await queries.contar_escalas(session, pealmacen=pealmacen)
     rows = await queries.listar_escalas(
         session, pealmacen=pealmacen, page=page, page_size=page_size
@@ -672,7 +679,7 @@ async def obtener_escala_precio(pealmacen: str, session: SessionDep) -> EscalaPr
     """PlazosEntregaViewSet.retrieve."""
     row = await queries.obtener_escala(session, pealmacen)
     if row is None:
-        raise not_found()
+        raise not_found_modelo("esdplaes")
     return EscalaPreciosOut.desde(row)
 
 
@@ -693,10 +700,11 @@ async def listar_inventarios_fisicos(
     inconfigu: str | None = Query(None),
     search: str | None = Query(None),
     ordering: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
     """InventarioFisicoViewSet.list."""
+    page, page_size = normalizar_paginacion(page, page_size)
     f_inestado = _bool_null(inestado)
     f_ina = _bool_null(ina)
     f_inb = _bool_null(inb)
@@ -740,7 +748,7 @@ async def obtener_inventario_fisico(inconsecu: str, session: SessionDep) -> Fisi
     """InventarioFisicoViewSet.retrieve."""
     row = await queries.obtener_inventario_fisico(session, inconsecu)
     if row is None:
-        raise not_found()
+        raise not_found_modelo("estinven")
     return FisicoOut.desde(row)
 
 
@@ -759,10 +767,11 @@ async def listar_detalles_fisicos(
     inarticul: str | None = Query(None),
     search: str | None = Query(None),
     ordering: str | None = Query(None),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    page: int = Query(1),
+    page_size: int = Query(20),
 ) -> dict[str, Any]:
     """InventarioFisicoDetalleViewSet.list."""
+    page, page_size = normalizar_paginacion(page, page_size)
     estado = _bool_null(inestado)
     total = await queries.contar_detalles_fisicos(
         session,

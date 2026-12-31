@@ -22,14 +22,24 @@ async def listar_tareas_permisos(
     filtro_usuario: str | None = None,
     filtro_tarea: str | None = None,
     filtro_nivel: str | None = None,
+    filtro_usuario_alias: str | None = None,
+    filtro_tarea_alias: str | None = None,
     page: int = 1,
     page_size: int = 20,
 ) -> Sequence[Any]:
     """Devuelve permisos de tarea con joins y paginación."""
     stmt = (
-        select(Esdtarpe, Esctarea.ctadescri, Escusuar.cusnombre)
+        select(
+            Esdtarpe,
+            Esctarea.ctadescri,
+            Escusuar.cusnombre,
+            Esctarea.ctainterf,
+            Esctarea.ctacomando,
+            Esctarea.ctamodal,
+            Esctarea.ctaedicio,
+            Esctarea.ctaconsul,
+        )
         .outerjoin(Esctarea, Esctarea.ctaclave == Esdtarpe.tpconstar)
-        .outerjoin(Escnivus, Escnivus.cnuclave == Esdtarpe.tpconsniv)
         .outerjoin(Escusuar, Escusuar.cusclave == Esdtarpe.tpconsusu)
     )
     if filtro_usuario:
@@ -38,6 +48,10 @@ async def listar_tareas_permisos(
         stmt = stmt.where(Esdtarpe.tpconstar == filtro_tarea)
     if filtro_nivel:
         stmt = stmt.where(Esdtarpe.tpconsniv == filtro_nivel)
+    if filtro_usuario_alias:
+        stmt = stmt.where(Esdtarpe.tpconsusu == filtro_usuario_alias)
+    if filtro_tarea_alias:
+        stmt = stmt.where(Esdtarpe.tpconstar == filtro_tarea_alias)
     stmt = stmt.order_by(Esdtarpe.id)
     offset = (page - 1) * page_size
     stmt = stmt.offset(offset).limit(page_size)
@@ -51,6 +65,8 @@ async def contar_tareas_permisos(
     filtro_usuario: str | None = None,
     filtro_tarea: str | None = None,
     filtro_nivel: str | None = None,
+    filtro_usuario_alias: str | None = None,
+    filtro_tarea_alias: str | None = None,
 ) -> int:
     """Devuelve el total de permisos con los mismos filtros."""
     stmt = select(func.count()).select_from(Esdtarpe)
@@ -60,6 +76,10 @@ async def contar_tareas_permisos(
         stmt = stmt.where(Esdtarpe.tpconstar == filtro_tarea)
     if filtro_nivel:
         stmt = stmt.where(Esdtarpe.tpconsniv == filtro_nivel)
+    if filtro_usuario_alias:
+        stmt = stmt.where(Esdtarpe.tpconsusu == filtro_usuario_alias)
+    if filtro_tarea_alias:
+        stmt = stmt.where(Esdtarpe.tpconstar == filtro_tarea_alias)
     result = await session.execute(stmt)
     return result.scalar() or 0
 
