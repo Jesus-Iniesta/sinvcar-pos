@@ -1,0 +1,15 @@
+# Ejemplo de proxy para desarrollo/staging. NO es la configuración del servidor real.
+# Supone Caddy en la misma red de Docker Compose que "fastapi" y "django".
+# Ajusta los upstreams a los nombres/host:puesto reales de tu despliegue.
+
+:8080 {
+	# FastAPI atiende todo /api/v2/* conservando el prefijo (sus rutas ya lo incluyen).
+	handle /api/v2/* {
+		reverse_proxy fastapi:8000
+	}
+
+	# El resto (incluido /api/*) sigue yendo a Django mientras dura la migración.
+	handle {
+		reverse_proxy django:8000
+	}
+}

@@ -1,9 +1,11 @@
-# Servicios de desarrollo: PostgreSQL y Redis.
+# Servicios de desarrollo: PostgreSQL, Redis y FastAPI.
 # Uso: docker compose -f infra/compose.dev.yml up -d
+# Django sigue corriendo aparte (por ejemplo en el host, puerto 8000).
 # Credenciales solo para desarrollo local (ficticias).
 # PostgreSQL 18: el servidor real se actualizará a esta versión.
-# Puertos del host altos (55432 y 56379) para no chocar con PostgreSQL/Redis locales.
-# Se pueden cambiar con SINVCAR_PG_PORT y SINVCAR_REDIS_PORT.
+# Puertos del host altos (55432, 56379 y 8001) para no chocar con PostgreSQL,
+# Redis o Django locales.
+# Se pueden cambiar con SINVCAR_PG_PORT, SINVCAR_REDIS_PORT y SINVCAR_API_PORT.
 
 name: sinvcar-dev
 
@@ -36,6 +38,25 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  fastapi:
+    build:
+      context: ../apps/api
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql+asyncpg://sinvcar:sinvcar_dev@postgres:5432/sinvcar
+      REDIS_URL: redis://redis:6379/0
+      # Debe ser igual al SECRET_KEY de Django para compartir tokens.
+      # El valor por defecto es SOLO para desarrollo local.
+      JWT_SIGNING_KEY: ${SINVCAR_JWT_SIGNING_KEY:-dev-only-sinvcar-secret}
+      CORS_ORIGINS: ${SINVCAR_CORS_ORIGINS:-http://localhost:5173,tauri://localhost,capacitor://localhost}
+    ports:
+      - "127.0.0.1:${SINVCAR_API_PORT:-8001}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
 volumes:
   pgdata:
